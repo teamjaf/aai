@@ -1,0 +1,158 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{1}
+
+\newcommand{\method}{\textsc{ConKeep}}
+\newcommand{\keep}[1]{\textbf{#1}}
+\newcommand{\drop}[1]{\textcolor{gray}{#1}}
+
+\title{Don't Drop the \textit{Not}: Constraint-Preserving Context Compression\\with a 14M-Parameter Encoder}
+\author{
+    Anonymous Submission
+}
+\affiliations{
+    Paper under double-blind review
+}
+
+\begin{document}
+
+\maketitle
+
+%%ABSTRACT%%
+
+%%INTRO%%
+
+\section{Related Work}
+
+\paragraph{Prompt and context compression.}
+Hard (token-dropping) compressors shorten the text that a large language model (LLM) reads.
+Selective Context~\citep{li2023selective} removes lexical units with low self-information under a small causal LM;
+LLMLingua~\citep{jiang2023llmlingua} and LongLLMLingua~\citep{jiang2024longllmlingua} use a small LM's perplexity with budget control
+and question-aware coarse-to-fine selection; LLMLingua-2~\citep{pan2024llmlingua2} instead distils GPT-4 compressions
+into a bidirectional token classifier, which is faster and more faithful.
+In retrieval-augmented generation (RAG)~\citep{lewis2020rag}, RECOMP~\citep{xu2024recomp} trains extractive and abstractive
+compressors for retrieved documents and CompAct~\citep{yoon2024compact} compresses them iteratively.
+Soft methods compress context into learned vectors---gist tokens~\citep{mu2023gist}, AutoCompressors~\citep{chevalier2023autocompressors},
+ICAE~\citep{ge2024icae} and xRAG~\citep{cheng2024xrag}---but require access to and training of the reader; see~\citet{li2024promptsurvey} for a survey.
+All these methods optimise generic informativeness or task loss; none treats \emph{constraint words} as a distinct class whose deletion inverts meaning.
+\method{} is a hard, reader-agnostic compressor like LLMLingua-2, but query-aware, an order of magnitude smaller, and explicitly constraint-preserving.
+
+\paragraph{Negation and constraints in language models.}
+Pretrained LMs are known to be insensitive to negation~\citep{kassner2020negated,truong2023negation}, and many NLU benchmarks rarely
+require it~\citep{hossain2020negation}; CondaQA~\citep{ravichander2022condaqa} was built specifically to test reasoning about negated statements.
+Our observation is complementary: even if the reader handles negation, a compressor upstream can silently \emph{delete} it,
+because negation cues and small numbers are short, frequent and therefore look ``low-information''.
+
+\paragraph{Efficiency and energy.}
+Energy reporting for NLP has been advocated by~\citet{strubell2019energy}, and~\citet{samsi2023words} benchmark the energy of LLM inference,
+which grows with prompt length. We report the measured GPU energy of compression \emph{plus} reading per query, so that the cost of the compressor itself is not hidden.
+
+\section{Method}
+
+\paragraph{Problem.}
+Given a question $q$ and a context of words $x=(x_1,\dots,x_n)$, a compressor outputs a keep-mask $m\in\{0,1\}^n$ with
+$\sum_i m_i \le k = \lceil r n\rfloor$ for a target keep ratio $r$; the reader then answers $q$ from the kept words in their original order.
+A \emph{constraint} is a short span whose removal changes the truth conditions of a sentence:
+negations (\textit{not, never, cannot, no}), exceptions (\textit{except, unless, other than, only}),
+quantities (\textit{at most 5 days, 30\%}) and temporal limits (\textit{by March 15, within 14 days}).
+
+\paragraph{Constraint tagger.}
+A deterministic tagger (about 150 lines of rules, ${<}0.1$\,ms per document) assigns each word a type
+$t_i\in\{\textsc{o},\textsc{neg},\textsc{exc},\textsc{qty},\textsc{time}\}$ and groups cues with their scope into spans
+$S=\{(s_j,e_j)\}$: a negation cue with the following word (\textit{not allowed}), an exception cue with the next two words,
+a number with its modifiers and unit (\textit{no more than 12 credits}), and a temporal preposition with its date (\textit{by March 15}).
+The tagger is high-recall by design; the learned model decides which constraints are relevant to $q$.
+
+\paragraph{Encoder.}
+\method{} is ELECTRA-small~\citep{clark2020electra} (13.5M parameters) reading \texttt{[CLS]}\,$q$\,\texttt{[SEP]}\,$x$\texttt{[SEP]}.
+Two changes distinguish it from an LLMLingua-2-style classifier:
+(i) \textbf{constraint-type embeddings}: a learned vector $E_{\text{type}}[t_i]$ (zero-initialised, 5$\times$128) is added to each subword's input embedding, so the encoder
+sees constraint structure explicitly instead of having to infer it from rare surface forms;
+(ii) a \textbf{constraint-weighted loss}: for gold keep-labels $y_i$ and predicted probabilities $p_i$ (first subword of each word),
+\begin{equation}
+\mathcal{L} = \frac{\sum_i w_i\,\mathrm{BCE}(p_i, y_i)}{\sum_i w_i},\qquad w_i = \begin{cases}\lambda & t_i \neq \textsc{o}\\ 1 & \text{otherwise,}\end{cases}
+\end{equation}
+with $\lambda=3$. Errors on constraint words therefore cost more than errors on ordinary words, in both directions: the model must learn
+to keep the \emph{relevant} constraints and to drop constraints about other entities.
+
+\paragraph{Span-protected decoding.}
+At inference we never cut a constraint span in half (Algorithm~\ref{alg:decode}).
+Each span is treated as one atomic unit scored by its most confident word, other words are singleton units,
+and units are added greedily in score order while they fit in the budget $k$.
+A confident cue such as \textit{not} thus pulls in its scope, and the output can never contain \textit{allowed} without \textit{not}.
+
+\begin{algorithm}[t]
+\caption{Span-protected budgeted decoding}
+\label{alg:decode}
+\textbf{Input}: word scores $p_{1..n}$, constraint spans $S$, budget $k$\\
+\textbf{Output}: keep-mask $m$
+\begin{algorithmic}[1]
+\STATE $U \leftarrow \{(\max_{i\in s} p_i,\ s) : s\in S\} \cup \{(p_i,\{i\}) : i \notin \cup S\}$
+\STATE $m \leftarrow 0^n$;\ $c \leftarrow 0$
+\FOR{$(\sigma, u) \in U$ sorted by $\sigma$ descending}
+\IF{$c + |u| \le k$}
+\STATE $m_i \leftarrow 1\ \forall i\in u$;\ $c \leftarrow c + |u|$
+\ENDIF
+\ENDFOR
+\STATE \textbf{return} $m$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Setup}
+
+\paragraph{ConstraintQA-Syn.}
+We generate policy-style documents (HR, retail, library, airline, university, gym) in which one \emph{target} rule answers the question
+and the rest are distractors: 3--5 rules about other actions, one \emph{contrast} rule about the same action or quantity for a different group
+with the opposite polarity, a different number, or a different date, and 4--7 filler sentences. Rules are wrapped in droppable boilerplate
+(\textit{``As stated in the official handbook, \ldots, as agreed by the committee''}).
+Five question types each make up 20\% of the data: \textit{negation} (\textit{Can interns X?} yes/no), \textit{exception} (\textit{Everyone may X, except Y}),
+\textit{unless} (\textit{Y may X unless C}; \textit{Can Y X if C?}), \textit{quantity} and \textit{deadline}.
+Gold keep-labels mark exactly the words of the target rule's core.
+The \textbf{OOD} test set uses four unseen domains (clinic, IT, housing, bank) \emph{and} disjoint sentence templates
+(e.g.\ \textit{``Under no circumstances may\ldots''}, \textit{``With the exception of\ldots''}, \textit{``a maximum of''}, \textit{``on or before''}).
+We generate 6{,}000 training, 500 development and 600 test examples per test split (mean length 137 words; 8\% of words are gold-kept).
+
+\paragraph{SQuAD-C.}
+To test on natural text we select SQuAD v1.1~\citep{rajpurkar2016squad} development questions whose gold answer is a quantity or date
+(403 examples) or whose answer sentence contains a negation or exception cue (197), using one question per paragraph (600 total).
+For training we add 6{,}000 SQuAD training questions with silver labels (content words of the answer sentence plus the answer span).
+
+\paragraph{Baselines.}
+All methods are evaluated at the same keep ratios $r\in\{0.1,0.2,0.33,0.5\}$ (fraction of context words kept):
+\textit{Truncation} (prefix), \textit{Random} word drop, \textit{BM25}~\citep{robertson2009bm25} sentence selection (query-aware, sentences added by score while they fit),
+\textit{Selective Context}~\citep{li2023selective} (word-level self-information from GPT-2~\citep{radford2019gpt2}, 124M),
+\textit{LLMLingua-2}~\citep{pan2024llmlingua2} (public BERT-base checkpoint, 177M, word score = mean subword keep-probability),
+and \textit{ConKeep-base}: our encoder trained on the same data without type embeddings, loss weighting or span protection,
+i.e.\ a query-aware LLMLingua-2-style classifier. This is the key control: it isolates the effect of constraint awareness from data and architecture.
+
+\paragraph{Reader and metrics.}
+The reader is Qwen2.5-1.5B-Instruct~\citep{qwen2025qwen25} in fp16 with greedy decoding (batch 32, $\le$16 new tokens).
+The answer-format instruction depends only on the question's surface form (\textit{yes/no} if it starts with an auxiliary verb, otherwise a short phrase).
+Yes/no answers are scored by the first \textit{yes}/\textit{no} in the output; other answers by normalised token-sequence containment of any gold answer.
+\textbf{Constraint retention rate (CRR)} is the fraction of gold-kept words carrying a constraint tag that the compressor keeps.
+We measure compressor latency, reader prefill latency at batch size 1, and GPU energy via NVML.
+All experiments run on a single laptop RTX~4050 (6\,GB). \method{} trains in about 3 minutes per model (3 epochs, batch 32, AdamW, learning rate $10^{-4}$);
+we train 3 seeds of \method{} and ConKeep-base. Each test set is subsampled to 300 examples (fixed across methods).
+
+%%RESULTS%%
+
+\bibliography{references}
+
+\end{document}

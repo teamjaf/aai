@@ -1,0 +1,244 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 5274.42it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=base lam=1.0 params=13.5M train_feats=12236 steps=1149
+epoch 0 loss 0.1458 dev_auc 1.0000 (99s)
+epoch 1 loss 0.0612 dev_auc 1.0000 (184s)
+epoch 2 loss 0.0398 dev_auc 0.9999 (256s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 6395.32it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=full lam=3.0 params=13.5M train_feats=12236 steps=1149
+epoch 0 loss 0.1465 dev_auc 1.0000 (103s)
+epoch 1 loss 0.0603 dev_auc 0.9999 (201s)
+epoch 2 loss 0.0381 dev_auc 0.9999 (288s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 20789.22it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=base lam=1.0 params=13.5M train_feats=12236 steps=1149
+epoch 0 loss 0.1433 dev_auc 1.0000 (49s)
+epoch 1 loss 0.0588 dev_auc 1.0000 (106s)
+epoch 2 loss 0.0393 dev_auc 1.0000 (164s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 18924.10it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=full lam=3.0 params=13.5M train_feats=12236 steps=1149
+epoch 0 loss 0.1465 dev_auc 1.0000 (65s)
+epoch 1 loss 0.0589 dev_auc 1.0000 (146s)
+epoch 2 loss 0.0385 dev_auc 1.0000 (233s)
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   3%|2         | 4/148 [00:00<00:07, 18.22it/s]Loading weights:   5%|5         | 8/148 [00:00<00:05, 25.31it/s]Loading weights:   7%|7         | 11/148 [00:00<00:07, 18.29it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 253.36it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   5%|5         | 10/199 [00:00<00:02, 78.31it/s]Loading weights:   9%|9         | 18/199 [00:00<00:02, 66.14it/s]Loading weights:  13%|#2        | 25/199 [00:00<00:02, 60.04it/s]Loading weights:  16%|#6        | 32/199 [00:00<00:03, 53.04it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 311.89it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 14481.18it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 18108.31it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 26385.94it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 22027.51it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 24782.26it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 21271.89it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 17999.75it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 24752.13it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 23388.53it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 22398.13it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   3%|3         | 11/338 [00:00<00:05, 57.96it/s]Loading weights:   7%|6         | 22/338 [00:00<00:04, 77.33it/s]Loading weights:   9%|9         | 31/338 [00:00<00:04, 65.97it/s]Loading weights:  12%|#1        | 39/338 [00:00<00:05, 55.51it/s]Loading weights:  13%|#3        | 45/338 [00:00<00:06, 47.37it/s]Loading weights:  17%|#7        | 59/338 [00:00<00:04, 66.13it/s]Loading weights:  20%|##        | 69/338 [00:01<00:04, 59.87it/s]Loading weights:  25%|##4       | 83/338 [00:01<00:03, 66.82it/s]Loading weights:  29%|##8       | 97/338 [00:01<00:03, 75.18it/s]Loading weights:  32%|###1      | 107/338 [00:01<00:03, 71.21it/s]Loading weights:  34%|###4      | 115/338 [00:01<00:03, 71.54it/s]Loading weights:  37%|###6      | 125/338 [00:01<00:03, 70.15it/s]Loading weights:  42%|####2     | 143/338 [00:02<00:02, 89.50it/s]Loading weights:  45%|####5     | 153/338 [00:02<00:02, 86.46it/s]Loading weights:  48%|####7     | 162/338 [00:02<00:02, 74.65it/s]Loading weights:  50%|#####     | 170/338 [00:02<00:02, 67.45it/s]Loading weights:  53%|#####2    | 179/338 [00:02<00:02, 64.56it/s]Loading weights:  57%|#####6    | 192/338 [00:02<00:02, 67.82it/s]Loading weights:  60%|######    | 204/338 [00:02<00:01, 71.98it/s]Loading weights:  64%|######3   | 216/338 [00:03<00:01, 79.69it/s]Loading weights:  67%|######7   | 227/338 [00:03<00:01, 82.19it/s]Loading weights:  70%|######9   | 236/338 [00:03<00:01, 80.92it/s]Loading weights:  72%|#######2  | 245/338 [00:03<00:01, 70.49it/s]Loading weights:  75%|#######4  | 253/338 [00:03<00:01, 67.34it/s]Loading weights:  78%|#######8  | 264/338 [00:03<00:01, 68.11it/s]Loading weights:  82%|########1 | 276/338 [00:03<00:00, 70.31it/s]Loading weights:  85%|########4 | 287/338 [00:04<00:00, 78.44it/s]Loading weights:  88%|########8 | 299/338 [00:04<00:00, 67.82it/s]Loading weights:  91%|#########1| 309/338 [00:04<00:00, 70.71it/s]Loading weights:  94%|#########3| 317/338 [00:04<00:00, 57.57it/s]Loading weights: 100%|##########| 338/338 [00:04<00:00, 72.92it/s]
+syn_test_id            full                   r=1.00 acc=0.703 crr=1.000 kept=1.00 tok=224 comp=0.2ms readJ=13.80
+syn_test_id            truncate               r=0.10 acc=0.437 crr=0.059 kept=0.10 tok=79 comp=0.0ms readJ=2.38
+syn_test_id            truncate               r=0.20 acc=0.443 crr=0.146 kept=0.20 tok=96 comp=0.0ms readJ=2.29
+syn_test_id            truncate               r=0.33 acc=0.483 crr=0.256 kept=0.33 tok=117 comp=0.0ms readJ=2.61
+syn_test_id            truncate               r=0.50 acc=0.530 crr=0.454 kept=0.50 tok=144 comp=0.0ms readJ=2.84
+syn_test_id            random                 r=0.10 acc=0.420 crr=0.088 kept=0.10 tok=80 comp=0.1ms readJ=1.91
+syn_test_id            random                 r=0.20 acc=0.427 crr=0.211 kept=0.20 tok=96 comp=0.1ms readJ=2.39
+syn_test_id            random                 r=0.33 acc=0.427 crr=0.334 kept=0.33 tok=117 comp=0.1ms readJ=2.51
+syn_test_id            random                 r=0.50 acc=0.440 crr=0.488 kept=0.50 tok=144 comp=0.1ms readJ=3.14
+syn_test_id            bm25                   r=0.10 acc=0.617 crr=0.389 kept=0.08 tok=76 comp=0.7ms readJ=1.94
+syn_test_id            bm25                   r=0.20 acc=0.757 crr=0.970 kept=0.18 tok=92 comp=0.6ms readJ=1.80
+syn_test_id            bm25                   r=0.33 acc=0.767 crr=0.996 kept=0.31 tok=113 comp=0.4ms readJ=2.50
+syn_test_id            bm25                   r=0.50 acc=0.753 crr=1.000 kept=0.48 tok=141 comp=0.9ms readJ=2.59
+syn_test_id            selective_context      r=0.10 acc=0.413 crr=0.063 kept=0.10 tok=82 comp=52.9ms readJ=2.25
+syn_test_id            selective_context      r=0.20 acc=0.410 crr=0.166 kept=0.20 tok=98 comp=45.0ms readJ=2.13
+syn_test_id            selective_context      r=0.33 acc=0.400 crr=0.351 kept=0.33 tok=121 comp=45.9ms readJ=2.58
+syn_test_id            selective_context      r=0.50 acc=0.503 crr=0.543 kept=0.50 tok=149 comp=42.6ms readJ=2.61
+syn_test_id            llmlingua2             r=0.10 acc=0.440 crr=0.134 kept=0.10 tok=80 comp=28.9ms readJ=1.68
+syn_test_id            llmlingua2             r=0.20 acc=0.477 crr=0.216 kept=0.20 tok=96 comp=20.9ms readJ=1.85
+syn_test_id            llmlingua2             r=0.33 acc=0.473 crr=0.395 kept=0.33 tok=116 comp=30.3ms readJ=2.15
+syn_test_id            llmlingua2             r=0.50 acc=0.607 crr=0.656 kept=0.50 tok=147 comp=24.0ms readJ=2.77
+syn_test_id            conkeep_base_s0        r=0.10 acc=0.790 crr=0.983 kept=0.10 tok=80 comp=16.5ms readJ=1.76
+syn_test_id            conkeep_base_s0        r=0.20 acc=0.717 crr=1.000 kept=0.20 tok=98 comp=15.8ms readJ=1.95
+syn_test_id            conkeep_base_s0        r=0.33 acc=0.767 crr=1.000 kept=0.33 tok=119 comp=19.1ms readJ=2.38
+syn_test_id            conkeep_base_s0        r=0.50 acc=0.727 crr=1.000 kept=0.50 tok=147 comp=15.7ms readJ=2.70
+syn_test_id            conkeep_full_s0        r=0.10 acc=0.750 crr=0.997 kept=0.10 tok=80 comp=19.4ms readJ=1.86
+syn_test_id            conkeep_full_s0        r=0.20 acc=0.733 crr=1.000 kept=0.20 tok=97 comp=18.4ms readJ=1.93
+syn_test_id            conkeep_full_s0        r=0.33 acc=0.750 crr=1.000 kept=0.33 tok=119 comp=19.3ms readJ=2.39
+syn_test_id            conkeep_full_s0        r=0.50 acc=0.720 crr=1.000 kept=0.50 tok=148 comp=16.7ms readJ=2.60
+syn_test_id            abl_base+span_s0       r=0.20 acc=0.743 crr=1.000 kept=0.20 tok=98 comp=15.0ms readJ=1.93
+syn_test_id            abl_base+span_s0       r=0.33 acc=0.757 crr=1.000 kept=0.33 tok=119 comp=14.2ms readJ=2.28
+syn_test_id            abl_full-span_s0       r=0.20 acc=0.733 crr=1.000 kept=0.20 tok=98 comp=17.2ms readJ=2.01
+syn_test_id            abl_full-span_s0       r=0.33 acc=0.757 crr=1.000 kept=0.33 tok=120 comp=13.7ms readJ=2.39
+syn_test_id            abl_noemb_s0           r=0.20 acc=0.770 crr=1.000 kept=0.20 tok=97 comp=14.1ms readJ=1.87
+syn_test_id            abl_noemb_s0           r=0.33 acc=0.743 crr=1.000 kept=0.33 tok=119 comp=15.1ms readJ=2.13
+syn_test_id            abl_noweight_s0        r=0.20 acc=0.763 crr=1.000 kept=0.20 tok=98 comp=15.1ms readJ=1.98
+syn_test_id            abl_noweight_s0        r=0.33 acc=0.753 crr=1.000 kept=0.33 tok=119 comp=13.9ms readJ=2.19
+syn_test_id            conkeep_base_s1        r=0.10 acc=0.760 crr=0.976 kept=0.10 tok=80 comp=15.4ms readJ=1.57
+syn_test_id            conkeep_base_s1        r=0.20 acc=0.783 crr=1.000 kept=0.20 tok=98 comp=13.1ms readJ=1.85
+syn_test_id            conkeep_base_s1        r=0.33 acc=0.773 crr=1.000 kept=0.33 tok=119 comp=13.5ms readJ=2.26
+syn_test_id            conkeep_base_s1        r=0.50 acc=0.733 crr=1.000 kept=0.50 tok=147 comp=16.6ms readJ=2.56
+syn_test_id            conkeep_full_s1        r=0.10 acc=0.760 crr=1.000 kept=0.10 tok=80 comp=15.3ms readJ=1.68
+syn_test_id            conkeep_full_s1        r=0.20 acc=0.770 crr=1.000 kept=0.20 tok=97 comp=15.9ms readJ=2.12
+syn_test_id            conkeep_full_s1        r=0.33 acc=0.740 crr=1.000 kept=0.33 tok=119 comp=15.4ms readJ=2.25
+syn_test_id            conkeep_full_s1        r=0.50 acc=0.743 crr=1.000 kept=0.50 tok=146 comp=15.1ms readJ=2.61
+syn_test_id            conkeep_base_s2        r=0.10 acc=0.753 crr=0.980 kept=0.10 tok=80 comp=15.0ms readJ=1.59
+syn_test_id            conkeep_base_s2        r=0.20 acc=0.747 crr=1.000 kept=0.20 tok=97 comp=16.7ms readJ=1.98
+syn_test_id            conkeep_base_s2        r=0.33 acc=0.760 crr=1.000 kept=0.33 tok=119 comp=15.4ms readJ=2.15
+syn_test_id            conkeep_base_s2        r=0.50 acc=0.703 crr=1.000 kept=0.50 tok=147 comp=14.2ms readJ=2.68
+syn_test_id            conkeep_full_s2        r=0.10 acc=0.767 crr=0.992 kept=0.10 tok=80 comp=14.6ms readJ=1.58
+syn_test_id            conkeep_full_s2        r=0.20 acc=0.770 crr=1.000 kept=0.20 tok=97 comp=14.5ms readJ=1.85
+syn_test_id            conkeep_full_s2        r=0.33 acc=0.753 crr=1.000 kept=0.33 tok=118 comp=15.5ms readJ=2.19
+syn_test_id            conkeep_full_s2        r=0.50 acc=0.737 crr=1.000 kept=0.50 tok=145 comp=15.8ms readJ=2.77
+syn_test_ood           full                   r=1.00 acc=0.720 crr=1.000 kept=1.00 tok=228 comp=0.1ms readJ=14.12
+syn_test_ood           truncate               r=0.10 acc=0.457 crr=0.079 kept=0.10 tok=80 comp=0.1ms readJ=1.95
+syn_test_ood           truncate               r=0.20 acc=0.507 crr=0.182 kept=0.20 tok=97 comp=0.0ms readJ=2.17
+syn_test_ood           truncate               r=0.33 acc=0.547 crr=0.320 kept=0.33 tok=118 comp=0.0ms readJ=5.71
+syn_test_ood           truncate               r=0.50 acc=0.597 crr=0.467 kept=0.50 tok=146 comp=0.0ms readJ=6.46
+syn_test_ood           random                 r=0.10 acc=0.447 crr=0.100 kept=0.10 tok=81 comp=0.1ms readJ=1.60
+syn_test_ood           random                 r=0.20 acc=0.447 crr=0.208 kept=0.20 tok=97 comp=0.1ms readJ=1.87
+syn_test_ood           random                 r=0.33 acc=0.493 crr=0.324 kept=0.33 tok=119 comp=0.1ms readJ=5.56
+syn_test_ood           random                 r=0.50 acc=0.477 crr=0.489 kept=0.50 tok=146 comp=0.1ms readJ=6.54
+syn_test_ood           bm25                   r=0.10 acc=0.663 crr=0.303 kept=0.08 tok=78 comp=0.5ms readJ=1.70
+syn_test_ood           bm25                   r=0.20 acc=0.857 crr=0.971 kept=0.18 tok=94 comp=0.8ms readJ=1.81
+syn_test_ood           bm25                   r=0.33 acc=0.830 crr=1.000 kept=0.31 tok=116 comp=0.6ms readJ=5.76
+syn_test_ood           bm25                   r=0.50 acc=0.763 crr=1.000 kept=0.48 tok=143 comp=0.4ms readJ=6.46

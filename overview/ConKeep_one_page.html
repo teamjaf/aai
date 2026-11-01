@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ConKeep — One-Page Overview</title>
+<style>
+@page { size: A4; margin: 12mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.33; color: #1a1a1a; margin: 0; }
+h1 { font-size: 15.5pt; margin: 0 0 1mm; color: #0b3d6e; }
+.sub { color: #555; font-size: 9pt; margin-bottom: 3mm; }
+h2 { font-size: 10.6pt; color: #0b3d6e; margin: 3mm 0 1.2mm; border-bottom: 1.2px solid #c9d6e3; padding-bottom: 0.6mm; }
+p { margin: 0 0 1.5mm; }
+ul { margin: 0 0 1.5mm; padding-left: 4.5mm; }
+li { margin-bottom: 0.7mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.box { background: #f3f7fb; border-left: 3px solid #0b3d6e; padding: 2mm 3mm; margin: 1.5mm 0 2mm; }
+.ex td { padding: 0.6mm 2mm; vertical-align: top; }
+.bad { color: #b00020; } .good { color: #0a7a2f; }
+del { color: #b00020; }
+table.r { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin-top: 1mm; }
+table.r th, table.r td { border-bottom: 1px solid #dde3ea; padding: 0.8mm 1.5mm; text-align: right; }
+table.r th:first-child, table.r td:first-child { text-align: left; }
+table.r th { background: #e8eef5; }
+.pipe { display: flex; align-items: center; gap: 1.5mm; font-size: 8.8pt; margin: 1.5mm 0; flex-wrap: wrap; }
+.pipe span { background: #e8eef5; border-radius: 2mm; padding: 1mm 2mm; }
+.pipe b { color: #0b3d6e; }
+.foot { margin-top: 2.5mm; font-size: 8.2pt; color: #555; border-top: 1px solid #c9d6e3; padding-top: 1.2mm; }
+</style></head>
+<body>
+<h1>Don’t Drop the <i>Not</i>: Constraint-Preserving Context Compression with a 14M-Parameter Model</h1>
+<div class="sub">Target: EMC² Workshop @ AAAI 2027 (Energy-Efficient ML) · Submission deadline 25 Dec 2026 (PST) · Status as of 2 Nov 2026</div>
+
+<h2>1. The problem</h2>
+<p>LLM systems (RAG, long prompts) compress retrieved text before the LLM reads it, to save tokens, latency and energy.
+Today’s compressors keep “informative-looking” words and drop short, frequent ones — but those are often exactly the words that decide the answer:</p>
+<div class="box"><table class="ex">
+<tr><td>Original</td><td>Contractors may <b>not</b> work from home. Everyone may park, <b>except</b> interns. Submit <b>at most 5</b> days <b>by March 15</b>.</td></tr>
+<tr><td>Compressed</td><td class="bad">Contractors may work from home. Everyone may park. Submit days.</td></tr>
+<tr><td>Result</td><td>The LLM confidently gives the <b>opposite</b> answer — a silent meaning flip.</td></tr>
+</table></div>
+
+<div class="cols">
+<div>
+<h2>2. Research gap</h2>
+<ul>
+<li>Compressors (Selective Context, LLMLingua-1/2, RECOMP, CompAct) optimise generic informativeness — <b>none treats constraint words as special</b>.</li>
+<li><b>No metric</b> checks whether compression preserved negations, exceptions, numbers or deadlines; average accuracy hides meaning flips.</li>
+<li>Compressors are relatively large (LLMLingua-2: 177M) and their <b>own energy cost is rarely reported</b>.</li>
+</ul>
+<h2>3. Our contributions</h2>
+<ul>
+<li><b>ConKeep</b> — a 14M-parameter, question-aware compressor (13× smaller than LLMLingua-2) with:
+ <br>① constraint-type embeddings · ② constraint-weighted loss (λ=3) · ③ span-protected decoding (“not allowed” kept whole or dropped whole).</li>
+<li><b>CRR</b> (Constraint Retention Rate): new metric — share of answer-relevant constraint words kept.</li>
+<li><b>ConstraintQA-Syn</b>: benchmark of policy documents whose answers hinge on constraints, with an <b>unseen-domain/unseen-phrasing</b> test split.</li>
+<li><b>Energy accounting</b>: tokens, latency and measured GPU joules per query, including the compressor itself.</li>
+</ul>
+</div>
+<div>
+<h2>4. How it works</h2>
+<div class="pipe"><span>Question + long context</span>→<span><b>Rule tagger</b><br>NEG · EXC · QTY · TIME</span>→<span><b>ConKeep</b> 14M<br>keep-prob / word</span>→<span><b>Span-protected</b><br>top-k (r% words)</span>→<span>Small LLM reader</span></div>
+<h2>5. Training</h2>
+<ul>
+<li>Data: 6,000 synthetic policy documents (exact keep/drop labels) + 6,000 SQuAD questions (silver labels).</li>
+<li>Task: for each word, predict keep / drop given the question.</li>
+<li>8 models (ConKeep and a plain baseline × 3 seeds + 2 ablations), ~3–5 min each on a laptop RTX 4050. <b class="good">Done.</b></li>
+</ul>
+<h2>6. Evaluation <span style="font-weight:normal;color:#555">(running)</span></h2>
+<ul>
+<li>Test sets: Syn-ID · Syn-OOD (unseen domains + phrasings) · SQuAD-C (real text with numbers/dates/negation).</li>
+<li>Each method keeps 10/20/33/50% of words → Qwen2.5-1.5B answers.</li>
+<li>Baselines: truncation, random, BM25, Selective Context, LLMLingua-2, ConKeep-base (ablation).</li>
+<li>Metrics: accuracy, CRR, tokens, latency, GPU energy.</li>
+</ul>
+</div>
+</div>
+
+<h2>7. Early results (Syn-ID, 300 questions; keep 20% of words)</h2>
+<div class="cols">
+<div>
+<table class="r">
+<tr><th>Method</th><th>Accuracy</th><th>CRR</th><th>Tokens</th><th>Reader J/q</th></tr>
+<tr><td>Full context (100%)</td><td>70.3%</td><td>100%</td><td>224</td><td>13.8</td></tr>
+<tr><td>Truncation</td><td>44.3%</td><td>15%</td><td>96</td><td>2.3</td></tr>
+<tr><td>Random drop</td><td>42.7%</td><td>21%</td><td>96</td><td>2.4</td></tr>
+<tr><td>BM25 sentences</td><td>75.7%</td><td>97%</td><td>92</td><td>1.8</td></tr>
+<tr><td>ConKeep (ours)</td><td colspan="4" style="text-align:center;color:#555">running</td></tr>
+</table>
+</div>
+<div>
+<ul>
+<li>Losing constraint words costs <b>~26 accuracy points</b>; accuracy tracks CRR.</li>
+<li>Good compression can <b>beat full context</b> (fewer distractors) at <b>~7× less reader energy</b>.</li>
+<li>Earlier compressor-only check: LLMLingua-2 keeps <b>23%</b>, Selective Context <b>16%</b> of needed constraint words; ConKeep keeps <b>100%</b> (in-domain).</li>
+</ul>
+</div>
+</div>
+
+<div class="foot"><b>Next:</b> finish evaluation (unseen domains + SQuAD) → λ sweep & ablations → write results → internal review (Dec) → submit to EasyChair by 23 Dec.
+ Code: <i>codebase/</i> · Paper: <i>overleaf/</i> (AAAI-27 template).</div>
+</body></html>
