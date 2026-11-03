@@ -18,13 +18,16 @@ from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader
 from transformers import get_linear_schedule_with_warmup
 
-from .model import ConKeep, collate, encode, load_tokenizer
+from .model import BACKBONE, ConKeep, collate, encode, load_tokenizer
 
 VARIANTS = {
     "base": dict(use_type_emb=False, weighted=False),
     "full": dict(use_type_emb=True, weighted=True),
     "noemb": dict(use_type_emb=False, weighted=True),
     "noweight": dict(use_type_emb=True, weighted=False),
+    # LLMLingua-2 recipe (question-blind mBERT-base classifier, unweighted BCE) retrained on our data
+    "ll2": dict(use_type_emb=False, weighted=False, query_aware=False,
+                backbone="google-bert/bert-base-multilingual-cased"),
 }
 
 
@@ -33,10 +36,10 @@ def read_jsonl(path):
         return [json.loads(l) for l in f]
 
 
-def featurize(tok, rows):
+def featurize(tok, rows, query_aware=True):
     feats = []
     for r in rows:
-        feats += encode(tok, r["question"], r["words"], r["labels"])
+        feats += encode(tok, r["question"], r["words"], r["labels"], query_aware=query_aware)
     return feats
 
 
@@ -60,7 +63,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--bs", type=int, default=32)
-    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--lr", type=float, default=None, help="default 1e-4 (ELECTRA-small), 3e-5 for ll2")
     ap.add_argument("--data", default="../data")
     ap.add_argument("--train_files", default="syn_train,squad_train")
     ap.add_argument("--out", default=None)
@@ -69,20 +72,24 @@ def main():
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     v = VARIANTS[args.variant]
+    if args.lr is None:
+        args.lr = 3e-5 if args.variant == "ll2" else 1e-4
     out = args.out or f"../checkpoints/conkeep_{args.variant}_s{args.seed}"
-    tok = load_tokenizer()
+    qa = v.get("query_aware", True)
+    backbone = v.get("backbone", BACKBONE)
+    tok = load_tokenizer(backbone)
 
     train_rows = []
     for name in args.train_files.split(","):
         train_rows += read_jsonl(os.path.join(args.data, f"{name}.jsonl"))
     dev_rows = read_jsonl(os.path.join(args.data, "syn_dev.jsonl"))
-    tr = featurize(tok, train_rows)
-    dv = featurize(tok, dev_rows)
+    tr = featurize(tok, train_rows, qa)
+    dv = featurize(tok, dev_rows, qa)
     col = lambda b: collate(b, tok.pad_token_id)
     tl = DataLoader(tr, batch_size=args.bs, shuffle=True, collate_fn=col)
     dl = DataLoader(dv, batch_size=64, collate_fn=col)
 
-    model = ConKeep(use_type_emb=v["use_type_emb"]).to(device)
+    model = ConKeep(backbone=backbone, use_type_emb=v["use_type_emb"], query_aware=qa).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     steps = len(tl) * args.epochs
     sch = get_linear_schedule_with_warmup(opt, int(0.06 * steps), steps)

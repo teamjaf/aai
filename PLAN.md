@@ -55,7 +55,7 @@ Selective-Context (GPT-2 self-information) · LLMLingua-2 public checkpoint (BER
 | Dates | Milestone | Status |
 |---|---|---|
 | 1–7 Nov | Novelty check, related work, data generator, tagger, baselines | **done** (code + data built 1 Nov) |
-| 8–20 Nov | Train ConKeep (8 models), full comparison | **in progress**: seed-0 models (base/full/noemb/noweight) trained; seeds 1–2 + evaluation grid pending |
+| 8–20 Nov | Train ConKeep (8 models), full comparison | **done 2 Nov**: 3 seeds base/full, ablations, λ sweep, full eval grid; full draft in `overleaf/main.tex` |
 | 21 Nov–1 Dec | Larger readers (Qwen2.5-3B/7B on a bigger GPU), more seeds, human-written test set (≈200 policy QA items) | TODO |
 | 2–12 Dec | Final runs, energy measurements, ablations | v1 done; rerun at scale |
 | 13–20 Dec | Error analysis, writing polish, internal review by Prof. Nur | TODO |
@@ -76,6 +76,15 @@ Prof Nur/
 - *Small GPU (6 GB)* → 14M compressor, 1.5B reader in fp16; scripts accept `--reader` for bigger models.
 - *Novelty overlap* (LLMLingua-2, CompAct, RECOMP) → our angle is explicit constraint preservation +
   CRR metric + energy accounting; state differences clearly in Related Work.
+
+## 8b. Open issues found in the 2 Nov re-evaluation
+
+- **Generator bias:** every `unless` question in ConstraintQA-Syn has gold answer "no", so evidence-dropping
+  compressors score ~100% on that type. Fix `synth.py` (balance yes/no), regenerate, re-run eval.
+- **Accuracy gain vs ConKeep-base is not significant** (paired bootstrap CIs include 0); the CRR gain on
+  SQuAD-C is (+10.1 at r=0.1, CI [+8.3, +11.9]). Larger readers (3B/7B) are the main test of whether CRR → accuracy.
+- Ablations are seed 0 only; differences are within seed noise — add seeds 1–2.
+- Prefill latency (batch 1, 20 prompts) was noise-dominated; the paper now reports batched read time instead.
 
 ## 9. Pre-submission checklist
 

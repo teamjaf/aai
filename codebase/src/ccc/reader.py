@@ -20,9 +20,24 @@ def is_yesno(q):
 
 
 class Reader:
-    def __init__(self, name="Qwen/Qwen2.5-1.5B-Instruct", device="cuda"):
+    def __init__(self, name="Qwen/Qwen2.5-1.5B-Instruct", device="cuda", bits=16, cpu_embed=False):
         self.tok = AutoTokenizer.from_pretrained(name, padding_side="left")
-        self.m = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16, device_map=device).eval()
+        kw = {}
+        if bits in (4, 8):  # bitsandbytes quantization, to fit 3B/7B readers on a 6 GB GPU
+            from transformers import AutoConfig, BitsAndBytesConfig
+            if bits == 4:
+                # cpu_embed: keep the input embedding on the CPU and also quantize lm_head (7B on 6 GB)
+                kw["quantization_config"] = BitsAndBytesConfig(
+                    load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
+                    **(dict(llm_int8_skip_modules=[], llm_int8_enable_fp32_cpu_offload=True) if cpu_embed else {}))
+            else:
+                kw["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
+            if cpu_embed:
+                n_layers = AutoConfig.from_pretrained(name).num_hidden_layers
+                device = {"model.embed_tokens": "cpu", "model.rotary_emb": 0, "model.norm": 0, "lm_head": 0,
+                          **{f"model.layers.{i}": 0 for i in range(n_layers)}}
+        self.m = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16, device_map=device, **kw).eval()
+        device = "cuda" if isinstance(device, dict) else device
         self.device = device
         self.name = name
 

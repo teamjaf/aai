@@ -312,7 +312,9 @@ def _rule(kind, d, tpl, rng, g, a=None, c=None, facet=None, val=None, polarity=T
     raise ValueError(kind)
 
 
-def make_example(rng, domain, split_tpl, kind):
+def make_example(rng, domain, split_tpl, kind, twin=False):
+    """`twin=True` builds the minimal-pair partner: the same random draws, with only the target
+    constraint (or the group/condition asked about) changed so that the gold answer differs."""
     d = DOMAINS[domain]
     tpl = TPL[split_tpl]
     groups = d["groups"][:]
@@ -325,25 +327,32 @@ def make_example(rng, domain, split_tpl, kind):
     rules = []  # list of (core_text, is_target)
 
     if kind == "neg":
-        pol = rng.random() < 0.5
+        pol = (rng.random() < 0.5) != twin
         rules.append((_rule("neg", d, tpl, rng, g, a=a, polarity=pol), True))
         rules.append((_rule("neg", d, tpl, rng, g2, a=a, polarity=not pol), False))
         question, answer, atype = f"Can {g} {a}?", ("yes" if pol else "no"), "yesno"
     elif kind == "exc":
         rules.append((_rule("exc", d, tpl, rng, g, a=a), True))
-        if rng.random() < 0.5:
+        if (rng.random() < 0.5) != twin:
             question, answer = f"Can {g} {a}?", "no"
         else:
             question, answer = f"Can {g2} {a}?", "yes"
         atype = "yesno"
     elif kind == "unless":
-        c = rng.choice(d["conds"])
+        c, c_other = rng.sample(d["conds"], 2)
         rules.append((_rule("unless", d, tpl, rng, g, a=a, c=c), True))
         rules.append((_rule("neg", d, tpl, rng, g2, a=a, polarity=True), False))
-        question, answer, atype = f"Can {g} {a} if {c}?", "no", "yesno"
+        # balanced: asking about the excepted condition -> no; about any other condition -> yes
+        if (rng.random() < 0.5) != twin:
+            question, answer = f"Can {g} {a} if {c}?", "no"
+        else:
+            question, answer = f"Can {g} {a} if {c_other}?", "yes"
+        atype = "yesno"
     elif kind == "qty":
         f = rng.choice(d["qty"])
         v1, v2 = rng.sample(range(f[2], f[3] + 1), 2)
+        if twin:
+            v1, v2 = v2, v1
         rules.append((_rule("qty", d, tpl, rng, g, facet=f, val=v1), True))
         rules.append((_rule("qty", d, tpl, rng, g2, facet=f, val=v2), False))
         question, answer, atype = f[1].replace("{g}", g), str(v1), "number"
@@ -352,6 +361,8 @@ def make_example(rng, domain, split_tpl, kind):
         d1, d2 = _rand_date(rng), _rand_date(rng)
         while d2 == d1:
             d2 = _rand_date(rng)
+        if twin:
+            d1, d2 = d2, d1
         rules.append((_rule("time", d, tpl, rng, g, facet=f, val=d1), True))
         rules.append((_rule("time", d, tpl, rng, g2, facet=f, val=d2), False))
         question, answer, atype = f[1].replace("{g}", g), d1, "date"
@@ -395,13 +406,23 @@ def make_example(rng, domain, split_tpl, kind):
 KINDS = ["neg", "exc", "unless", "qty", "time"]
 
 
-def generate(n, domains, split_tpl, seed):
+def generate(n, domains, split_tpl, seed, twins=False):
+    """n examples; with `twins`, n // 2 minimal pairs (ids `<id>` and `<id>-t`)."""
     rng = random.Random(seed)
     out = []
-    for i in range(n):
-        ex = make_example(rng, rng.choice(domains), split_tpl, KINDS[i % len(KINDS)])
+    for i in range(n // 2 if twins else n):
+        kind, dom = KINDS[i % len(KINDS)], rng.choice(domains)
+        state = rng.getstate()
+        ex = make_example(rng, dom, split_tpl, kind)
         ex["id"] = f"syn-{split_tpl}-{seed}-{i}"
         out.append(ex)
+        if twins:
+            end = rng.getstate()
+            rng.setstate(state)
+            tw = make_example(rng, dom, split_tpl, kind, twin=True)
+            assert rng.getstate() == end and tw["answer"] != ex["answer"]
+            tw["id"] = ex["id"] + "-t"
+            out.append(tw)
     return out
 
 
@@ -409,8 +430,8 @@ def build_all(out_dir, n_train=6000, n_dev=500, n_test=600, seed=13):
     splits = {
         "syn_train": generate(n_train, ID_DOMAINS, "ID", seed),
         "syn_dev": generate(n_dev, ID_DOMAINS, "ID", seed + 1),
-        "syn_test_id": generate(n_test, ID_DOMAINS, "ID", seed + 2),
-        "syn_test_ood": generate(n_test, OOD_DOMAINS, "OOD", seed + 3),
+        "syn_test_id": generate(n_test, ID_DOMAINS, "ID", seed + 2, twins=True),
+        "syn_test_ood": generate(n_test, OOD_DOMAINS, "OOD", seed + 3, twins=True),
     }
     for name, rows in splits.items():
         with open(f"{out_dir}/{name}.jsonl", "w", encoding="utf-8") as f:

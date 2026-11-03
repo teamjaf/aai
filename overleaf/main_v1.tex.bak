@@ -1,0 +1,306 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{pifont}
+\usetikzlibrary{positioning,arrows.meta}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{1}
+
+\newcommand{\method}{\textsc{ConKeep}}
+
+\title{Don't Drop the \textit{Not}: Constraint-Preserving Context Compression\\with a 14M-Parameter Encoder}
+\author{
+    Anonymous Submission
+}
+\affiliations{
+    Paper under double-blind review
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Prompt compressors shorten retrieved context by dropping words that look unimportant. Unfortunately, words such as \textit{not}, \textit{unless}, \textit{except} and small numbers look unimportant too, and dropping them can reverse the meaning of a passage.
+We present \method{}, a 14M-parameter, question-aware word classifier for context compression that is built to keep \emph{constraints}, namely negations, exceptions, quantities and deadlines.
+\method{} combines a rule-based constraint tagger, constraint-type embeddings, a constraint-weighted loss and a decoding step that keeps each constraint span whole.
+We evaluate it with a Qwen2.5-1.5B reader on synthetic policy documents, including an out-of-distribution split, and on a constraint-focused subset of SQuAD.
+When only 20\% of the words are kept, \method{} reaches 74.6\% mean accuracy, compared with 73.4\% for the full context and 43.5\% for the public LLMLingua-2 model, which is 13 times larger. At the same time, it uses 4.6 times less GPU energy per query than the full context, and the compressor accounts for only 7\% of that energy.
+On real text, constraint awareness raises the share of kept constraint words by 10 points at a 10\% keep ratio (95\% CI $[+8.3, +11.9]$). However, with our small reader this gain changes accuracy by less than the seed-to-seed noise. We discuss what this means for evaluating compressors.
+\end{abstract}
+
+\section{Introduction}
+
+Retrieval-augmented generation (RAG) puts retrieved passages into the prompt of a large language model (LLM). Long prompts are costly, because the time and energy of LLM inference grow with the number of input tokens~\citep{samsi2023words}. For this reason, \emph{prompt compressors} remove words before the LLM reads the text~\citep{li2023selective,jiang2023llmlingua,pan2024llmlingua2}.
+Most compressors keep the words that a small model finds surprising or that a classifier finds informative. This works well for names and content words. But it fails in a systematic way for one group of words.
+Consider the rule \textit{``Refunds are \textbf{not} available after \textbf{30} days \textbf{unless} the item is faulty.''} The words \textit{not}, \textit{30} and \textit{unless} are short and frequent, so they get low importance scores. Yet removing any of them changes what the rule allows. We call such words \emph{constraints}.
+A compressed context that says \textit{``Refunds are available after days''} is short and fluent, but it is wrong, and the reader has no way to notice.
+
+In this paper we ask whether a very small model can compress context aggressively while keeping constraints, so that a RAG system saves tokens and energy without silently changing the meaning of its evidence. We make four contributions:
+\begin{itemize}
+\item \textbf{\method{}}, a 14M-parameter, question-aware compressor with three constraint-aware parts: a rule-based tagger with type embeddings, a constraint-weighted loss, and span-protected decoding (Figure~\ref{fig:overview}).
+\item \textbf{ConstraintQA-Syn}, a generator of policy documents with exact word-level labels, an out-of-distribution (OOD) split, and \textbf{SQuAD-C}, a real-text test set of 600 constraint-heavy questions.
+\item The \textbf{constraint retention rate (CRR)}, a reader-free metric for how many of the needed constraint words a compressor keeps.
+\item A full \textbf{energy account} on a laptop GPU, which includes the cost of the compressor itself.
+\end{itemize}
+Our results are mixed in an informative way. A small, question-aware classifier trained on targeted data beats generic compressors by a wide margin, at a fraction of their size and energy. Constraint awareness on top of it reliably keeps more constraints on real text. However, with a 1.5B reader this does not yet turn into a significant gain in accuracy, partly because the reader itself often fails on exceptions even with the full context. We report these results honestly, because we think they show where compressor evaluation needs to go next.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.95cm, text width=2.15cm, fill=black!3},
+  arr/.style={-{Stealth[length=4pt]}, semithick}]
+\node[box] (in) {Question $q$ +\\context words\\$x_1,\dots,x_n$};
+\node[box, right=0.35cm of in] (tag) {\textbf{Constraint tagger}\\(rules, $<$0.1\,ms)\\\textsc{neg exc qty time}};
+\node[box, right=0.35cm of tag] (enc) {\textbf{ELECTRA-small}\\(14M) + type emb.\\$\rightarrow$ keep prob.\ $p_i$};
+\node[box, below=0.45cm of enc] (dec) {\textbf{Span-protected}\\\textbf{decoding}\\budget $k=\lceil rn\rfloor$};
+\node[box, left=0.35cm of dec] (out) {Compressed context\\(plain text,\\original order)};
+\node[box, left=0.35cm of out] (rd) {Reader LLM\\(Qwen2.5-1.5B)\\$\rightarrow$ answer};
+\draw[arr] (in) -- (tag); \draw[arr] (tag) -- (enc);
+\draw[arr] (enc) -- node[right, font=\tiny] {$p_i$ + spans} (dec);
+\draw[arr] (dec) -- (out); \draw[arr] (out) -- (rd);
+\end{tikzpicture}
+\caption{\method{} pipeline. The tagger marks constraint words and groups them into spans. The encoder reads the question and the context and scores every word, and the decoder keeps the highest-scoring units within the word budget while never splitting a span. Training uses a loss that weights tagged words by $\lambda$.}
+\label{fig:overview}
+\end{figure}
+
+\section{Related Work}
+
+\paragraph{Prompt and context compression.}
+Many methods shorten the text that a large language model (LLM) has to read. The simplest family removes words or tokens and keeps the rest as plain text.
+For example, Selective Context~\citep{li2023selective} removes the parts of a prompt that a small language model finds easy to predict.
+Similarly, LLMLingua~\citep{jiang2023llmlingua} and LongLLMLingua~\citep{jiang2024longllmlingua} use the perplexity of a small model to decide what to drop, and the second one also looks at the question.
+After that, LLMLingua-2~\citep{pan2024llmlingua2} trained a bidirectional token classifier on compressions written by GPT-4, which made compression faster and more faithful.
+In retrieval-augmented generation (RAG)~\citep{lewis2020rag}, RECOMP~\citep{xu2024recomp} trains compressors for retrieved documents, and CompAct~\citep{yoon2024compact} compresses them step by step.
+Another family turns the context into learned vectors instead of text. Examples are gist tokens~\citep{mu2023gist}, AutoCompressors~\citep{chevalier2023autocompressors}, ICAE~\citep{ge2024icae} and xRAG~\citep{cheng2024xrag}. However, these methods need access to the reader model and must be trained together with it.
+A recent survey by \citet{li2024promptsurvey} covers both families.
+Importantly, all of these methods try to keep generally useful information. None of them treats \emph{constraint words} as a special group, even though removing such a word can reverse the meaning of a sentence.
+Our method, \method{}, works like LLMLingua-2 because it drops words and keeps plain text. In contrast, it reads the question, it is about thirteen times smaller, and it is built to keep constraints.
+
+\paragraph{Negation and constraints in language models.}
+Earlier studies show that pretrained language models often ignore negation~\citep{kassner2020negated,truong2023negation}. Moreover, many benchmarks rarely need negation to be solved~\citep{hossain2020negation}, which is why CondaQA~\citep{ravichander2022condaqa} was built to test it directly.
+Our point adds to this line of work. Even when the reader understands negation well, a compressor placed before it can quietly delete the negation. This happens because words such as \textit{not} and small numbers are short and common, so they look unimportant.
+
+\paragraph{Efficiency and energy.}
+\citet{strubell2019energy} asked the NLP community to report the energy cost of its models. Later, \citet{samsi2023words} measured the energy of LLM inference and showed that it grows with prompt length.
+Following this advice, we measure the GPU energy of each query. We also count the energy of the compressor itself, so that its cost is not hidden.
+
+\section{Method}
+
+\paragraph{Problem setting.}
+We are given a question $q$ and a context made of $n$ words $x=(x_1,\dots,x_n)$. A compressor chooses which words to keep, and it may keep at most $k = \lceil r n\rfloor$ words, where $r$ is the keep ratio.
+Then the reader answers $q$ using only the kept words in their original order.
+We call a short piece of text a \emph{constraint} when removing it changes what the sentence allows or requires.
+In this work we consider four types. These are negations (\textit{not, never, cannot, no}), exceptions (\textit{except, unless, other than, only}), quantities (\textit{at most 5 days, 30\%}) and time limits (\textit{by March 15, within 14 days}).
+
+\paragraph{Constraint tagger.}
+First, a simple rule-based tagger marks every word with one of five types, namely \textsc{none}, \textsc{neg}, \textsc{exc}, \textsc{qty} or \textsc{time}. It needs less than 0.1\,ms per document.
+In addition, the tagger groups each cue word together with the words it controls into a short span.
+For instance, a negation cue is grouped with the next word (\textit{not allowed}), and an exception cue is grouped with the next two words.
+Likewise, a number is grouped with its modifiers and its unit (\textit{no more than 12 credits}), and a time word is grouped with its date (\textit{by March 15}).
+We designed the tagger to find as many constraints as possible. As a result, it also marks constraints that do not matter for the question, and the learned model then decides which ones are relevant.
+
+\paragraph{Encoder.}
+\method{} is built on ELECTRA-small~\citep{clark2020electra}, which has 13.5M parameters. The model reads the question and the context together and gives every context word a keep probability.
+We make two changes compared with a standard token classifier such as LLMLingua-2.
+First, we add \textbf{constraint-type embeddings}. That is, we learn one small vector for each tag type and add it to the input embedding of every word with that tag. Thanks to this, the model can see where the constraints are, so it does not have to guess them from rare word forms.
+Second, we use a \textbf{constraint-weighted loss}. Let $y_i$ be the gold label of word $i$ and $p_i$ the predicted keep probability. Then the loss is
+\begin{equation}
+\mathcal{L} = \frac{\sum_i w_i\,\mathrm{BCE}(p_i, y_i)}{\sum_i w_i},\ \ w_i = \begin{cases}\lambda & \text{if word } i \text{ is tagged}\\ 1 & \text{otherwise,}\end{cases}
+\end{equation}
+and we set $\lambda=3$.
+Because of this weight, mistakes on constraint words cost more than mistakes on other words. This works in both directions. In other words, the model is pushed to keep the constraints that matter for the question and also to drop the constraints that talk about other people or other rules.
+
+\paragraph{Span-protected decoding.}
+Finally, we make sure that a constraint is never cut in half when the model selects words (Algorithm~\ref{alg:decode}).
+To do this, we treat each constraint span as one unit and give it the score of its most confident word. Every other word is a unit on its own.
+We then add units in order of their scores for as long as they fit in the budget $k$.
+Consequently, a confident cue such as \textit{not} brings its whole span with it, and the output can never contain \textit{allowed} without \textit{not}.
+
+\begin{algorithm}[t]
+\caption{Span-protected decoding with a word budget}
+\label{alg:decode}
+\textbf{Input}: word scores $p_{1..n}$, constraint spans $S$, budget $k$\\
+\textbf{Output}: keep mask $m$
+\begin{algorithmic}[1]
+\STATE $U \leftarrow \{(\max_{i\in s} p_i,\ s) : s\in S\} \cup \{(p_i,\{i\}) : i \notin \cup S\}$
+\STATE $m \leftarrow 0^n$, \ $c \leftarrow 0$
+\FOR{each $(\sigma, u) \in U$ in order of decreasing $\sigma$}
+\IF{$c + |u| \le k$}
+\STATE set $m_i \leftarrow 1$ for all $i\in u$, and $c \leftarrow c + |u|$
+\ENDIF
+\ENDFOR
+\STATE \textbf{return} $m$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Setup}
+
+\paragraph{ConstraintQA-Syn.}
+To test constraint keeping in a controlled way, we generate short policy documents for six areas. These are human resources, retail, library, airline, university and gym.
+In each document, one \emph{target} rule answers the question. The other sentences are distractors. Specifically, there are three to five rules about other actions, four to seven filler sentences, and one \emph{contrast} rule.
+The contrast rule talks about the same action or amount for a different group, but it has the opposite answer, a different number or a different date. Therefore, a compressor has to keep the right group together with the right constraint.
+We also wrap many rules in extra wording that can be dropped safely, such as \textit{``As stated in the official handbook''}.
+The questions come in five equal types. These are negation (\textit{Can interns park here?}), exception (\textit{Everyone may park, except interns}), unless (\textit{Interns may park unless the lot is full}), quantity and deadline.
+For every document we know exactly which words are needed, so we can label them directly.
+In addition, we build an \textbf{out-of-distribution (OOD)} test set. It uses four new areas (clinic, IT, housing and bank), and it also uses new sentence patterns, for example \textit{``Under no circumstances may''}, \textit{``With the exception of''}, \textit{``a maximum of''} and \textit{``on or before''}.
+In total we create 6{,}000 training documents, 500 development documents and 600 test documents for each test set. On average a document has 137 words, and about 8\% of them are needed to answer.
+
+\paragraph{SQuAD-C.}
+Since synthetic text is clean, we also test on real text. For this purpose, we take questions from the SQuAD v1.1 development set~\citep{rajpurkar2016squad}. We keep a question when its answer is a number or a date (403 questions) or when the answer sentence contains a negation or exception word (197 questions). We use one question per paragraph, which gives 600 questions.
+For training, we also add 6{,}000 SQuAD training questions. Their labels are approximate, because we simply mark the content words of the answer sentence and the answer itself.
+
+\paragraph{Baselines.}
+We compare all methods at the same keep ratios $r\in\{0.1, 0.2, 0.33, 0.5\}$.
+The first two baselines are \textit{Truncation}, which keeps the beginning of the text, and \textit{Random}, which drops random words.
+Next, \textit{BM25}~\citep{robertson2009bm25} ranks the sentences by how well they match the question and keeps the best ones that fit in the budget.
+We also run \textit{Selective Context}~\citep{li2023selective} at the word level, using GPT-2~\citep{radford2019gpt2} with 124M parameters.
+Furthermore, we run \textit{LLMLingua-2}~\citep{pan2024llmlingua2} with its public BERT-base model of 177M parameters.
+Most importantly, we train \textit{ConKeep-base}. It uses our encoder and our training data, but it has no type embeddings, no loss weight and no span protection. Thus it is a question-aware classifier in the style of LLMLingua-2, and comparing it with \method{} shows the effect of constraint awareness alone.
+
+\paragraph{Reader and metrics.}
+The reader is Qwen2.5-1.5B-Instruct~\citep{qwen2025qwen25}. It runs in half precision with greedy decoding.
+The answer instruction depends only on the form of the question. If the question starts with a helping verb such as \textit{can} or \textit{is}, the reader must answer yes or no. Otherwise, it must give a short answer.
+For yes or no questions we read the first \textit{yes} or \textit{no} in the output. For the other questions we check whether a gold answer appears in the output after simple normalisation.
+Besides accuracy, we report the \textbf{constraint retention rate (CRR)}. It is the share of needed constraint words that the compressor keeps.
+We also measure the time taken by the compressor, the time the reader needs per question (in batches of 32), and the GPU energy for each question, read from NVML for compression and reading separately.
+All experiments run on one laptop GPU (RTX~4050 with 6\,GB). Each \method{} model trains in about three to five minutes. We train three seeds of \method{} and of ConKeep-base, and we test every method on the same 300 questions from each test set.
+
+\section{Results}
+
+\input{tables/main}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/acc_vs_ratio.pdf}
+\caption{Reader accuracy against keep ratio $r$ on the three test sets (ConKeep models: mean over 3 seeds). The dashed line is the full-context reader.}
+\label{fig:ratio}
+\end{figure*}
+
+\paragraph{Main comparison.}
+Table~\ref{tab:main} and Figure~\ref{fig:ratio} compare all compressors at equal keep ratios.
+First, the generic compressors do poorly. At $r{=}0.2$, LLMLingua-2 and Selective Context reach 32.0\% and 25.3\% on SQuAD-C. This is close to keeping the start of the text (26.7\%).
+On the synthetic sets they stay near the level that guessing yes or no gives. This is not surprising, because they do not read the question and so cannot know which of the many rules matters.
+Second, \method{} does far better. At $r{=}0.2$ it reaches 63.9\% on SQuAD-C, which is twice the score of LLMLingua-2, and its mean accuracy over the three sets is 74.6\% against 43.5\%.
+At $r{=}0.33$ it keeps 89\% of the full-context accuracy on SQuAD-C (69.8\% against 78.0\%), and at $r{=}0.5$ it keeps 93\% (72.9\%).
+Third, on the synthetic sets, compressed contexts actually \emph{beat} the full context (for example 84.0\% against 72.0\% on Syn-OOD). The documents contain a contrast rule and many distractor rules, and removing them helps the small reader focus.
+The method also transfers to the OOD split, which has new domains and new sentence patterns. In fact, scores there are higher than in distribution, so the new patterns do not confuse the tagger or the encoder.
+
+\paragraph{The BM25 baseline.}
+BM25 sentence selection is a strong baseline on the synthetic sets for $r\ge0.2$, where it is best in three columns. In these documents a single sentence holds the whole answer and shares words with the question, which is the ideal case for sentence retrieval.
+However, BM25 cannot work below the length of one sentence. As a result, at $r{=}0.1$ it falls well behind \method{} (61.7\% against 75.9\% on Syn-ID). Moreover, on real text, where the evidence is spread out and phrased differently from the question, it reaches only 38.0\% at $r{=}0.2$.
+
+\paragraph{Does constraint awareness help?}
+The cleanest test is \method{} against ConKeep-base, which has the same encoder and data but none of the three constraint-aware parts.
+For constraint retention, the answer is yes. On SQuAD-C, a paired bootstrap over 900 question--seed pairs shows that \method{} keeps more needed constraint words at every ratio. The gain is $+10.1$ CRR points at $r{=}0.1$ (95\% CI $[+8.3, +11.9]$), $+4.3$ at $r{=}0.2$ ($[+3.1, +5.7]$) and $+1.0$ at $r{=}0.33$ ($[+0.1, +2.0]$). Figure~\ref{fig:crr}a shows that the gain is largest when the budget is tight, which is exactly when constraints compete with content words for space.
+On the synthetic sets both models already keep 95--100\% of constraint words, so there is little left to gain.
+For accuracy, however, the answer is \emph{not yet}. The accuracy gains are small and their confidence intervals include zero, for example $+2.1$ points at $r{=}0.1$ on SQuAD-C ($[-0.4, +4.7]$) and $+1.3$ at $r{=}0.2$ on Syn-OOD ($[-0.8, +3.6]$). At $r{=}0.33$ on Syn-ID the sign even flips ($-1.9$, $[-4.0, +0.2]$).
+In other words, the extra constraints are kept, but the reader does not always use them. We look at the reason below.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/crr_lambda.pdf}
+\caption{(a) Constraint retention rate on SQuAD-C against keep ratio. (b) CRR at $r{=}0.1$ against the loss weight $\lambda$ (seed 0), with span-protected decoding (solid) and without it (dotted).}
+\label{fig:crr}
+\end{figure}
+
+\paragraph{Effect of $\lambda$ and span protection.}
+Figure~\ref{fig:crr}b varies the loss weight $\lambda$. On SQuAD-C at $r{=}0.1$, CRR grows from 62.8\% at $\lambda{=}1$ to 67.6\% at $\lambda{=}10$ with span decoding, and from 55.5\% to 63.9\% without it. Meanwhile, the recall of all needed words stays almost the same (54.9\% to 55.4\%). So a larger weight moves budget towards constraint words without losing other needed words.
+Span-protected decoding adds another 4--7 CRR points at every $\lambda$, because a kept cue now brings its number, unit or object with it.
+On the synthetic sets CRR is already above 96\% at every setting.
+
+\input{tables/ablation}
+
+\paragraph{Ablations.}
+Table~\ref{tab:ablation} removes one part at a time (seed 0). The CRR column orders the variants as expected: the full model has the highest CRR at both ratios, and adding span decoding to ConKeep-base raises its CRR from 92.7\% to 93.6\%.
+The accuracy differences, however, are at most 3 points, which is the same size as the seed-to-seed spread. We therefore do not claim that any single part improves accuracy on its own. A clean ablation would need more seeds and a stronger reader.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/acc_by_kind.pdf}
+\caption{Accuracy by question type on Syn-OOD at $r{=}0.2$. Black ticks: full context. All \textit{unless} questions in our generator have the gold answer \textit{no}, so a method that removes the evidence scores high on them by default (see text).}
+\label{fig:kind}
+\end{figure}
+
+\paragraph{Where the errors are.}
+Figure~\ref{fig:kind} splits Syn-OOD accuracy by question type. Generic compressors fail most on quantities and deadlines. For example, LLMLingua-2 answers 43\% of quantity questions and 2\% of deadline questions correctly, against 92\% and 99\% for \method{}. This is because they drop exactly the numbers and dates that hold the answer.
+On negation, both of our models reach about 96\%, which is above the full-context reader (89\%).
+Exceptions are hard for the reader itself. With the full context it answers only 55\% of exception questions correctly, which is close to chance. Compression helps here (76\% for \method{}), but the ceiling is set by the reader, and this limits how much a better compressor can show up in accuracy.
+Finally, the \textit{unless} type is not informative. We found that our generator gives the answer \textit{no} to every \textit{unless} question. The reader tends to answer \textit{no} when the evidence is missing, so Selective Context scores 100\% on this type even though it keeps almost none of the evidence. With the full context, the reader says \textit{yes} on 67\% of these questions and scores only 33\%.
+If we remove the \textit{unless} questions, the picture becomes even clearer. At $r{=}0.2$, \method{} scores 85.1\% on Syn-ID and 90.1\% on Syn-OOD, the full context scores 82.5\% and 81.7\%, and LLMLingua-2 scores 35.4\% and 39.6\%.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.98\columnwidth}@{}}
+\toprule
+\textbf{Q:} What did Tesla's design not need? \hfill \textbf{Gold:} commutator\\
+\textit{LLMLingua-2:} ``Tesla developed 1887 induction motor alternating \dots\ patented May sparking'' $\rightarrow$ \textit{sparking} \ding{55}\\
+\textit{ConKeep-base:} ``\dots\ simple self-starting design not need thus avoiding sparking maintenance \dots'' $\rightarrow$ \textit{Sparking} \ding{55}\\
+\textit{ConKeep:} ``\dots\ simple self-starting design \underline{not need commutator}, thus avoiding sparking \dots'' $\rightarrow$ \textit{commutator} \ding{51}\\
+\midrule
+\textbf{Q:} How high is Victoria's Mount Bogong? \hfill \textbf{Gold:} 1,986\,m\\
+\textit{LLMLingua-2:} ``m Mount Bogong m plains Murray Ovens Goulburn \dots'' $\rightarrow$ \textit{4267 meters} \ding{55}\\
+\textit{ConKeep-base:} ``\dots\ alpine areas rise almost 2,000 m ft), Mount highest peak 1,986 ft).'' $\rightarrow$ \textit{1,986 ft} \ding{55}\\
+\textit{ConKeep:} ``\dots\ alpine areas rise almost 2,000 m (6,600 ft), Mount highest peak at \underline{1,986 m}'' $\rightarrow$ \textit{1,986 m} \ding{51}\\
+\bottomrule
+\end{tabular}
+\caption{Real compressor outputs on SQuAD-C at $r{=}0.2$ (seed 0), shortened with ``\dots''. These cases were chosen to illustrate the mechanism. Over all three seeds at $r{=}0.2$, \method{} is right where ConKeep-base is wrong on 55 questions, and the reverse happens on 42.}
+\label{tab:examples}
+\end{table}
+
+\paragraph{Examples.}
+Table~\ref{tab:examples} shows two real cases. In the first, ConKeep-base keeps \textit{not need} but drops its object, so the reader picks the nearest noun. In the second, ConKeep-base keeps the number \textit{1,986} but loses its unit and pairs it with \textit{ft}, while span decoding keeps \textit{1,986 m} as one unit. LLMLingua-2, which does not read the question, keeps mostly names and loses the evidence in both cases.
+
+\input{tables/efficiency}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/acc_vs_energy.pdf}
+\caption{Mean accuracy over the three test sets against GPU energy per query (compression + reading) at $r{=}0.2$. Upper left is better.}
+\label{fig:energy}
+\end{figure}
+
+\paragraph{Cost and energy.}
+Table~\ref{tab:efficiency} and Figure~\ref{fig:energy} report the cost per question at $r{=}0.2$.
+Compression cuts the reader prompt from 229 to about 100 tokens. On our laptop GPU, this lowers the energy per question from 20.1\,J with the full context to 4.4\,J with \method{}, which is 4.6 times less, and the reader time from 608\,ms to 98\,ms per question.
+These savings are larger than the drop in tokens alone would suggest. Batches of long, padded full-context prompts are much more costly than batches of short ones on this 6\,GB GPU, and we expect the exact ratio to depend on hardware and batch size.
+Importantly, the compressor itself is cheap. \method{} uses 0.29\,J per question, which is 7\% of its total, while LLMLingua-2 uses 1.27\,J and Selective Context uses 2.15\,J. Their larger models cost more than they save, compared with a small compressor: both have higher total energy than \method{} and much lower accuracy.
+Only the training-free baselines (truncation, random drop and BM25) use less energy, by 0.4--1.0\,J per question. Among these, only BM25 comes close in accuracy, and only on the synthetic data.
+
+\section{Limitations}
+
+We see five main limitations.
+First, the reader is small. A 1.5B reader fails on many exception questions even with the full context, which hides part of the effect of constraint retention. Larger readers (3B--7B) may turn the CRR gains into accuracy gains, and we plan to test this.
+Second, our synthetic generator has a bias. Every \textit{unless} question has the answer \textit{no}, so accuracy on this type does not measure constraint handling. We report it for completeness and will fix the generator.
+Third, the SQuAD-C labels used for training are approximate, and SQuAD rarely depends on a single negation, so SQuAD-C is a weaker test of constraint keeping than a purpose-built set. A human-written set of policy questions would be a better test.
+Fourth, we use the public LLMLingua-2 model without retraining it on our data. It was trained on meeting transcripts and does not read the question, so it is a fair baseline for an off-the-shelf compressor, but it is not a fair baseline for the LLMLingua-2 \emph{approach}. ConKeep-base plays that role.
+Fifth, our ablations use one seed, and our energy numbers come from one laptop GPU.
+
+\section{Conclusion}
+
+We studied a failure of prompt compression that is easy to miss: deleting short words such as \textit{not}, \textit{unless} or a small number can reverse what the evidence says.
+We showed that a 14M-parameter, question-aware compressor keeps most of the reader's accuracy at a fifth of the words and with 4.6 times less energy, and that it far outperforms generic compressors that are 9 to 13 times larger.
+Making the compressor aware of constraints reliably keeps more of them on real text, but with a small reader this does not yet show up as a significant accuracy gain.
+We therefore suggest that compressors should be judged by what they keep, measured directly with metrics such as CRR, and not only by downstream accuracy with one reader.
+Our code, data generator and all results will be released.
+
+\bibliography{references}
+
+\end{document}

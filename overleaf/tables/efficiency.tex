@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Params & Tok. & Comp. & Read & Energy \\
+ & & & (ms/q) & (ms/q) & (J/q) \\
+\midrule
+Full context & -- & 229 & 0.1 & 608 & 20.11 \\
+Truncation & 0 & 98 & 0.0 & 95 & 4.00 \\
+Random drop & 0 & 98 & 0.1 & 92 & 3.90 \\
+BM25 sentences & 0 & 94 & 0.7 & 77 & 3.41 \\
+Selective Context & 124M & 105 & 46.6 & 131 & 7.37 \\
+LLMLingua-2 (177M) & 177M & 100 & 26.7 & 117 & 5.87 \\
+ConKeep-base (14M) & 14M & 100 & 15.9 & 102 & 4.51 \\
+ConKeep (14M, ours) & 14M & 100 & 17.5 & 98 & 4.37 \\
+\bottomrule
+\end{tabular}
+\caption{Cost per query at $r{=}0.2$, averaged over the three test sets (RTX~4050 Laptop GPU, 6\,GB; seed 0). Tok.: reader prompt tokens; Comp.: compressor time per query (unbatched); Read: reader time per query (batch 32, up to 16 new tokens); Energy: GPU energy for compression + reading.}
+\label{tab:efficiency}
+\end{table}

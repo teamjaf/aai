@@ -1,0 +1,32 @@
+{
+ "args": {
+  "variant": "noemb",
+  "lam": 3.0,
+  "seed": 0,
+  "epochs": 3,
+  "bs": 32,
+  "lr": 0.0001,
+  "data": "../data",
+  "train_files": "syn_train,squad_train",
+  "out": null
+ },
+ "params": 13483905,
+ "log": [
+  {
+   "epoch": 0,
+   "loss": 0.13995285364300714,
+   "dev_auc": 0.9999727179819489
+  },
+  {
+   "epoch": 1,
+   "loss": 0.061436620966455954,
+   "dev_auc": 0.9999880952252396
+  },
+  {
+   "epoch": 2,
+   "loss": 0.04091983804887759,
+   "dev_auc": 0.9999911689274761
+  }
+ ],
+ "train_seconds": 555.9788522720337
+}

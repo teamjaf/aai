@@ -1,0 +1,32 @@
+{
+ "args": {
+  "variant": "full",
+  "lam": 5.0,
+  "seed": 0,
+  "epochs": 3,
+  "bs": 32,
+  "lr": 0.0001,
+  "data": "../data",
+  "train_files": "syn_train,squad_train",
+  "out": "../checkpoints/conkeep_full_lam5_s0"
+ },
+ "params": 13483905,
+ "log": [
+  {
+   "epoch": 0,
+   "loss": 0.14227180855528648,
+   "dev_auc": 0.9999272411602237
+  },
+  {
+   "epoch": 1,
+   "loss": 0.06112919891540049,
+   "dev_auc": 0.9999320991233228
+  },
+  {
+   "epoch": 2,
+   "loss": 0.04044917675571676,
+   "dev_auc": 0.9999542364740416
+  }
+ ],
+ "train_seconds": 233.4248902797699
+}

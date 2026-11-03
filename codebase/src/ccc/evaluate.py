@@ -18,13 +18,16 @@ from .reader import EnergyMeter, Reader, score
 from .tagger import tag_words
 from .train import read_jsonl
 
-TEST_SETS = ["syn_test_id", "syn_test_ood", "squad_test_constraint"]
+TEST_SETS = ["syn_test_id", "syn_test_ood", "squad_test_constraint", "condaqa_test"]
 RATIOS = [0.1, 0.2, 0.33, 0.5]
-ABL_RATIOS = [0.2, 0.33]
+ABL_RATIOS = [0.1, 0.2]
 
 
 def crr(ex, keep):
-    """Constraint retention rate: share of gold-needed constraint words that were kept."""
+    """Constraint retention rate: share of gold-needed constraint words that were kept.
+    For CondaQA the needed constraint is the annotated negation cue."""
+    if "cue_idx" in ex:
+        return sum(keep[i] for i in ex["cue_idx"]) / len(ex["cue_idx"])
     tags, _ = tag_words(ex["words"])
     idx = [i for i, (t, l) in enumerate(zip(tags, ex["labels"])) if t > 0 and l == 1]
     return None if not idx else sum(keep[i] for i in idx) / len(idx)
@@ -50,6 +53,7 @@ def main():
     ap.add_argument("--seeds", default="0")
     ap.add_argument("--sets", default=",".join(TEST_SETS))
     ap.add_argument("--quick", action="store_true", help="skip ablations")
+    ap.add_argument("--resume", action="store_true", help="skip test sets already in summary.csv")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     dev = "cuda"
@@ -61,7 +65,9 @@ def main():
         c = lambda v: os.path.join(args.ckpt, f"conkeep_{v}_s{s}")
         comps += [(f"conkeep_base_s{s}", ConKeepCompressor(c("base"), dev, span_protect=False), RATIOS),
                   (f"conkeep_full_s{s}", ConKeepCompressor(c("full"), dev, span_protect=True), RATIOS)]
-        if not args.quick and s == args.seeds.split(",")[0]:
+        if os.path.exists(c("ll2")):
+            comps.append((f"llmlingua2_ft_s{s}", ConKeepCompressor(c("ll2"), dev, span_protect=False), RATIOS))
+        if not args.quick:
             comps += [(f"abl_base+span_s{s}", ConKeepCompressor(c("base"), dev, span_protect=True), ABL_RATIOS),
                       (f"abl_full-span_s{s}", ConKeepCompressor(c("full"), dev, span_protect=False), ABL_RATIOS),
                       (f"abl_noemb_s{s}", ConKeepCompressor(c("noemb"), dev, span_protect=True), ABL_RATIOS),
@@ -69,7 +75,16 @@ def main():
 
     reader = Reader(args.reader, dev)
     rows_out = []
+    summary = os.path.join(args.out, "summary.csv")
+    if args.resume and os.path.exists(summary):
+        with open(summary, newline="") as f:
+            rows_out = [{k: (v if k in ("set", "method") else float(v) if v else float("nan")) for k, v in r.items()}
+                        for r in csv.DictReader(f)]
+    done = {r["set"] for r in rows_out}
     for tset in args.sets.split(","):
+        if tset in done:
+            print(f"skip {tset} (already in summary.csv)")
+            continue
         data = read_jsonl(os.path.join(args.data, f"{tset}.jsonl"))
         random.Random(0).shuffle(data)
         data = data[:args.n]
@@ -92,13 +107,13 @@ def main():
             pre_ms = statistics.fmean(reader.prefill_latency(c, ex["question"], reps=2)
                                       for c, ex in list(zip(ctxs, data))[:20])
             accs, f1s, crrs, recs, kept = [], [], [], [], []
-            for ex, m, p, nt in zip(data, masks, preds, ntok):
+            for ex, m, p, nt, c in zip(data, masks, preds, ntok, ctxs):
                 a, f = score(p, ex)
                 accs.append(a); f1s.append(f)
                 crrs.append(crr(ex, m)); recs.append(gold_recall(ex, m))
                 kept.append(sum(m) / len(m))
                 raw.write(json.dumps(dict(set=tset, method=name, ratio=ratio, id=ex["id"], kind=ex["kind"],
-                                          pred=p, acc=a, crr=crrs[-1], ntok=nt)) + "\n")
+                                          pred=p, acc=a, crr=crrs[-1], ntok=nt, ctx=c)) + "\n")
             row = dict(set=tset, method=name, ratio=ratio, n=len(data), acc=mean(accs), f1=mean(f1s),
                        crr=mean(crrs), gold_recall=mean(recs), kept=mean(kept),
                        prompt_tokens=mean(ntok), comp_ms=comp_ms, read_ms=read_ms, prefill_ms=pre_ms,
