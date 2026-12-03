@@ -157,8 +157,8 @@ def ablation_table(df, ratios=(0.1, 0.2)):
     rows = [("conkeep_full", "ConKeep (full)"), ("abl_full-span", "\\quad $-$ span-protected decoding"),
             ("abl_noemb", "\\quad $-$ constraint-type embeddings"), ("abl_noweight", "\\quad $-$ constraint-weighted loss"),
             ("conkeep_base", "ConKeep-base (none of the three)"), ("abl_base+span", "ConKeep-base $+$ span decoding")]
-    lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3pt}",
-             r"\begin{tabular}{l" + "cc" * len(ratios) + "}", r"\toprule",
+    lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{2pt}",
+             r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{l" + "cc" * len(ratios) + "}", r"\toprule",
              " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$r{{=}}{r:g}$}}" for r in ratios) + r" \\",
              " & " + " & ".join("Acc & CRR" for _ in ratios) + r" \\", r"\midrule"]
     for fam, lab in rows:
@@ -172,7 +172,7 @@ def ablation_table(df, ratios=(0.1, 0.2)):
             else:
                 cells += ["--", "--"]
         lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}",
+    lines += [r"\bottomrule", r"\end{tabular}}",
               r"\caption{Ablations: accuracy and CRR (\%) averaged over the four test sets, mean$\pm$std over "
               r"3 training seeds.}",
               r"\label{tab:ablation}", r"\end{table}"]
@@ -341,7 +341,7 @@ def pair_table(raw, ratios=(0.1, 0.2)):
     m, sd, n = per.groupby(level=[0, 1, 3]).mean(), per.groupby(level=[0, 1, 3]).std().fillna(0), \
         per.groupby(level=[0, 1, 3]).count()
     syn = [(s, lab) for s, lab in SETS if s in SYN]
-    lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3pt}",
+    lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{2pt}",
              r"\begin{tabular}{l" + "c" * (len(syn) * len(ratios)) + "}", r"\toprule",
              " & " + " & ".join(f"\\multicolumn{{{len(ratios)}}}{{c}}{{{lab}}}" for _, lab in syn) + r" \\",
              "".join(f"\\cmidrule(lr){{{2+i*len(ratios)}-{1+(i+1)*len(ratios)}}}" for i in range(len(syn))),

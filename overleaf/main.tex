@@ -39,9 +39,9 @@
 Prompt compressors shorten retrieved context by dropping words that look unimportant. Unfortunately, words such as \textit{not}, \textit{unless}, \textit{except} and small numbers look unimportant too, and dropping them can reverse the meaning of a passage.
 We present \method{}, a 14M-parameter, question-aware word classifier for context compression that is built to keep \emph{constraints}, namely negations, exceptions, quantities and deadlines.
 \method{} combines a rule-based constraint tagger, constraint-type embeddings, a constraint-weighted loss and a decoding step that keeps each constraint span whole.
-We evaluate it with a Qwen2.5-1.5B reader on synthetic policy documents, including an out-of-distribution split, and on a constraint-focused subset of SQuAD.
-When only 20\% of the words are kept, \method{} reaches 74.6\% mean accuracy, compared with 73.4\% for the full context and 43.5\% for the public LLMLingua-2 model, which is 13 times larger. At the same time, it uses 4.6 times less GPU energy per query than the full context, and the compressor accounts for only 7\% of that energy.
-On real text, constraint awareness raises the share of kept constraint words by 10 points at a 10\% keep ratio (95\% CI $[+8.3, +11.9]$). However, with our small reader this gain changes accuracy by less than the seed-to-seed noise. We discuss what this means for evaluating compressors.
+We evaluate it on synthetic policy documents with an out-of-distribution split and minimal pairs, on a constraint-focused subset of SQuAD and on CondaQA, with Qwen2.5 readers of 1.5B, 3B and 7B parameters.
+When only 20\% of the words are kept, \method{} reaches 70.5\% mean accuracy with the 1.5B reader, compared with 70.8\% for the full context, 57.1\% for LLMLingua-2 retrained on our data and 42.4\% for the public LLMLingua-2 model, which is 13 times larger. At the same time, it uses 4.6 times less GPU energy per query than the full context, and the compressor accounts for only 7\% of that energy.
+On real text, constraint awareness raises the share of kept constraint words by 7.9 points at a 10\% keep ratio (95\% CI $[+6.6, +9.2]$). However, this raises accuracy by at most 2.6 points, mostly within noise, and the gain does not grow with a 3B or 7B reader. We discuss what this means for evaluating compressors.
 \end{abstract}
 
 \section{Introduction}
@@ -58,7 +58,7 @@ In this paper we ask whether a very small model can compress context aggressivel
 \item The \textbf{constraint retention rate (CRR)}, a reader-free metric for how many of the needed constraint words a compressor keeps.
 \item A full \textbf{energy account} on a laptop GPU, which includes the cost of the compressor itself.
 \end{itemize}
-Our results are mixed in an informative way. A small, question-aware classifier trained on targeted data beats generic compressors by a wide margin, at a fraction of their size and energy. Constraint awareness on top of it reliably keeps more constraints on real text. However, with a 1.5B reader this does not yet turn into a significant gain in accuracy, partly because the reader itself often fails on exceptions even with the full context. We report these results honestly, because we think they show where compressor evaluation needs to go next.
+Our results are mixed in an informative way. A small, question-aware classifier trained on targeted data beats generic compressors by a wide margin, at a fraction of their size and energy, and it also beats LLMLingua-2 retrained on the same data. Constraint awareness on top of it reliably keeps more constraints on real text. However, this turns into only a small accuracy gain at the tightest budget, and none with 3B and 7B readers, partly because the readers themselves often fail on exceptions even with the full context. We report these results honestly, because we think they show where compressor evaluation needs to go next.
 
 \begin{figure}[t]
 \centering
@@ -186,12 +186,12 @@ Most importantly, we train \textit{ConKeep-base}. It uses our encoder and our tr
 
 \paragraph{Reader and metrics.}
 The main reader is Qwen2.5-1.5B-Instruct~\citep{qwen2025qwen25}. It runs in half precision with greedy decoding.
-To test whether the results depend on the reader, we also read the \emph{same} compressed contexts with Qwen2.5-3B-Instruct and Qwen2.5-7B-Instruct, both in 4-bit NF4 precision~\citep{dettmers2023qlora} so that they fit on our GPU. We report only accuracy for these two readers, because quantization changes their speed and energy.
+To test whether the results depend on the reader, we also read the \emph{same} compressed contexts with Qwen2.5-3B-Instruct and Qwen2.5-7B-Instruct, both in 4-bit NF4 precision~\citep{dettmers2023qlora} (the 7B reader with seed 0 and at $r{=}0.2$ only). We report only accuracy for these two readers, because quantization changes their speed and energy.
 The answer instruction depends only on the form of the question. If the question starts with a helping verb such as \textit{can} or \textit{is}, the reader must answer yes or no. Otherwise, it must give a short answer.
 For yes or no questions we read the first \textit{yes} or \textit{no} in the output. For the other questions we check whether a gold answer appears in the output after simple normalisation.
 Besides accuracy, we report the \textbf{constraint retention rate (CRR)}. It is the share of needed constraint words that the compressor keeps.
 We also measure the time taken by the compressor, the time the reader needs per question (in batches of 32), and the GPU energy for each question, read from NVML for compression and reading separately.
-All experiments run on one laptop GPU (RTX~4050 with 6\,GB). Each \method{} model trains in about four minutes. We train three seeds of \method{}, ConKeep-base and each ablation, and we test every method on all questions of every test set (600 for the synthetic sets and SQuAD-C, 561 for CondaQA).
+Training, compression and all cost measurements run on one laptop GPU (RTX~4050 with 6\,GB), and each \method{} model trains in about four minutes. Most reader runs use one NVIDIA V100 GPU of a university cluster, on exactly the same compressed texts. We train three seeds of \method{}, ConKeep-base and each ablation, and we test every method on all questions of every test set (600 for the synthetic sets and SQuAD-C, 561 for CondaQA).
 To compare two compressors, we use a paired bootstrap over matched (question, seed) pairs with 2{,}000 resamples, and we report the mean difference with its 95\% confidence interval.
 
 \section{Results}
@@ -200,30 +200,37 @@ To compare two compressors, we use a paired bootstrap over matched (question, se
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/acc_vs_ratio.pdf}
-\caption{Reader accuracy against keep ratio $r$ on the three test sets (ConKeep models: mean over 3 seeds). The dashed line is the full-context reader.}
+\includegraphics[width=0.98\textwidth]{figures/acc_vs_ratio.pdf}
+\caption{Reader accuracy (Qwen2.5-1.5B) against keep ratio $r$ on the four test sets (ConKeep models: mean over 3 seeds). The dashed line is the full-context reader.}
 \label{fig:ratio}
 \end{figure*}
 
 \paragraph{Main comparison.}
 Table~\ref{tab:main} and Figure~\ref{fig:ratio} compare all compressors at equal keep ratios.
-First, the generic compressors do poorly. At $r{=}0.2$, LLMLingua-2 and Selective Context reach 32.0\% and 25.3\% on SQuAD-C. This is close to keeping the start of the text (26.7\%).
-On the synthetic sets they stay near the level that guessing yes or no gives. This is not surprising, because they do not read the question and so cannot know which of the many rules matters.
-Second, \method{} does far better. At $r{=}0.2$ it reaches 63.9\% on SQuAD-C, which is twice the score of LLMLingua-2, and its mean accuracy over the three sets is 74.6\% against 43.5\%.
-At $r{=}0.33$ it keeps 89\% of the full-context accuracy on SQuAD-C (69.8\% against 78.0\%), and at $r{=}0.5$ it keeps 93\% (72.9\%).
-Third, on the synthetic sets, compressed contexts actually \emph{beat} the full context (for example 84.0\% against 72.0\% on Syn-OOD). The documents contain a contrast rule and many distractor rules, and removing them helps the small reader focus.
-The method also transfers to the OOD split, which has new domains and new sentence patterns. In fact, scores there are higher than in distribution, so the new patterns do not confuse the tagger or the encoder.
+First, the generic compressors do poorly. At $r{=}0.2$, the public LLMLingua-2 and Selective Context reach 31.8\% and 25.3\% on SQuAD-C, which is close to keeping the start of the text (26.2\%).
+On the synthetic sets they stay at 30--40\%. This is not surprising, because they do not read the question and so cannot know which of the many rules matters.
+Second, \method{} does far better. At $r{=}0.2$ it reaches 65.1\% on SQuAD-C, which is twice the score of LLMLingua-2, and its mean accuracy over the four sets is 70.5\%, against 70.8\% for the full context and 42.4\% for the public LLMLingua-2.
+At $r{=}0.33$ it keeps 92\% of the full-context accuracy on SQuAD-C (71.7\% against 77.8\%), and at $r{=}0.5$ it keeps 97\% (75.3\%).
+Third, on the synthetic sets, compressed contexts actually \emph{beat} the full context (for example 77.4\% against 67.3\% on Syn-OOD). The documents contain a contrast rule and many distractor rules, and removing them helps the small reader focus.
+The method also transfers to the OOD split, which has new domains and new sentence patterns. In fact, scores there are higher than in distribution (77.4\% against 73.8\%), so the new patterns do not confuse the tagger or the encoder.
+
+\paragraph{The retrained LLMLingua-2.}
+Retraining the LLMLingua-2 recipe on our data closes much of the gap on the synthetic sets at $r{=}0.2$ (70.0\% and 67.5\%), so part of the public model's weakness is its training domain. However, the retrained model still does not read the question. It falls to about 50\% on the synthetic sets at $r{=}0.1$, and on SQuAD-C it reaches only 30.2\% at $r{=}0.2$, no better than the public model.
+Over all four sets, \method{} beats it by $+12.6$ points at $r{=}0.2$ (95\% CI $[+10.6, +14.6]$) and by $+22.2$ points at $r{=}0.1$ ($[+20.2, +24.3]$), with a model that is 13 times smaller. Reading the question therefore matters more than the training data.
 
 \paragraph{The BM25 baseline.}
 BM25 sentence selection is a strong baseline on the synthetic sets for $r\ge0.2$, where it is best in three columns. In these documents a single sentence holds the whole answer and shares words with the question, which is the ideal case for sentence retrieval.
-However, BM25 cannot work below the length of one sentence. As a result, at $r{=}0.1$ it falls well behind \method{} (61.7\% against 75.9\% on Syn-ID). Moreover, on real text, where the evidence is spread out and phrased differently from the question, it reaches only 38.0\% at $r{=}0.2$.
+However, BM25 cannot work below the length of one sentence. As a result, at $r{=}0.1$ it falls well behind \method{} (58.5\% against 73.1\% on Syn-ID). Moreover, on real text, where the evidence is spread out and phrased differently from the question, it reaches only 37.8\% on SQuAD-C at $r{=}0.2$.
+
+\paragraph{CondaQA.}
+CondaQA separates the methods much less. Even random word dropping reaches 57.6\% at $r{=}0.2$, because most questions are yes/no and the reader falls back on its prior. \method{} reaches 65.5\%, close to the full context (67.9\%) and ahead of both LLMLingua-2 models (59.4\% and 60.8\%), but it is not better than ConKeep-base (65.6\%). Since our tagger misses the affixal negation cues that are common in CondaQA, this is not surprising.
 
 \paragraph{Does constraint awareness help?}
 The cleanest test is \method{} against ConKeep-base, which has the same encoder and data but none of the three constraint-aware parts.
-For constraint retention, the answer is yes. On SQuAD-C, a paired bootstrap over 900 question--seed pairs shows that \method{} keeps more needed constraint words at every ratio. The gain is $+10.1$ CRR points at $r{=}0.1$ (95\% CI $[+8.3, +11.9]$), $+4.3$ at $r{=}0.2$ ($[+3.1, +5.7]$) and $+1.0$ at $r{=}0.33$ ($[+0.1, +2.0]$). Figure~\ref{fig:crr}a shows that the gain is largest when the budget is tight, which is exactly when constraints compete with content words for space.
-On the synthetic sets both models already keep 95--100\% of constraint words, so there is little left to gain.
-For accuracy, however, the answer is \emph{not yet}. The accuracy gains are small and their confidence intervals include zero, for example $+2.1$ points at $r{=}0.1$ on SQuAD-C ($[-0.4, +4.7]$) and $+1.3$ at $r{=}0.2$ on Syn-OOD ($[-0.8, +3.6]$). At $r{=}0.33$ on Syn-ID the sign even flips ($-1.9$, $[-4.0, +0.2]$).
-In other words, the extra constraints are kept, but the reader does not always use them. We look at the reason below.
+For constraint retention, the answer is yes. On SQuAD-C, a paired bootstrap over 1{,}800 question--seed pairs shows that \method{} keeps more needed constraint words at every ratio. The gain is $+7.9$ CRR points at $r{=}0.1$ (95\% CI $[+6.6, +9.2]$), $+4.0$ at $r{=}0.2$ ($[+3.0, +5.0]$) and $+1.3$ at $r{=}0.33$ ($[+0.7, +2.0]$). Figure~\ref{fig:crr}a shows that the gain is largest when the budget is tight, which is exactly when constraints compete with content words for space.
+On the synthetic sets both models already keep 99--100\% of constraint words at $r{=}0.2$, so there is little left to gain, and on CondaQA the gain is not significant ($+1.3$, $[-0.4, +3.0]$).
+For accuracy, the answer is \emph{only a little}. Over all four sets the gain is $+0.6$ points at $r{=}0.1$ ($[-0.1, +1.4]$) and $+0.5$ at $r{=}0.2$ ($[-0.2, +1.2]$). The largest gains are at the tightest budget, $+2.6$ on SQuAD-C ($[+0.7, +4.4]$) and $+1.2$ on Syn-OOD ($[+0.3, +2.2]$) at $r{=}0.1$, and $+1.5$ points of pair accuracy on the synthetic sets at $r{=}0.2$ ($[+0.1, +2.9]$). On CondaQA the sign flips at $r{=}0.1$ ($-1.4$, $[-3.1, +0.3]$). We did not correct these intervals for multiple comparisons, so we read them as a small, consistent gain where constraints are tagged, not as a strong effect.
+In other words, the extra constraints are kept, but the reader uses only some of them. We look at the reasons below.
 
 \begin{figure}[t]
 \centering
@@ -232,6 +239,8 @@ In other words, the extra constraints are kept, but the reader does not always u
 \label{fig:crr}
 \end{figure}
 
+% TODO(v2): Figure 3b and the numbers in this paragraph come from the lambda sweep of the first training round
+% (archive_v1_results/lam_sweep.csv). Re-run ccc.lam_sweep on the laptop with the v2 checkpoints and update.
 \paragraph{Effect of $\lambda$ and span protection.}
 Figure~\ref{fig:crr}b varies the loss weight $\lambda$. On SQuAD-C at $r{=}0.1$, CRR grows from 62.8\% at $\lambda{=}1$ to 67.6\% at $\lambda{=}10$ with span decoding, and from 55.5\% to 63.9\% without it. Meanwhile, the recall of all needed words stays almost the same (54.9\% to 55.4\%). So a larger weight moves budget towards constraint words without losing other needed words.
 Span-protected decoding adds another 4--7 CRR points at every $\lambda$, because a kept cue now brings its number, unit or object with it.
@@ -240,22 +249,33 @@ On the synthetic sets CRR is already above 96\% at every setting.
 \input{tables/ablation}
 
 \paragraph{Ablations.}
-Table~\ref{tab:ablation} removes one part at a time (seed 0). The CRR column orders the variants as expected: the full model has the highest CRR at both ratios, and adding span decoding to ConKeep-base raises its CRR from 92.7\% to 93.6\%.
-The accuracy differences, however, are at most 3 points, which is the same size as the seed-to-seed spread. We therefore do not claim that any single part improves accuracy on its own. A clean ablation would need more seeds and a stronger reader.
+Table~\ref{tab:ablation} removes one part at a time (3 seeds, mean over the four sets). The CRR column orders the variants as expected. At $r{=}0.1$ the full model has the highest CRR (76.8\%), removing span-protected decoding costs the most (74.2\%), and adding span decoding alone to ConKeep-base raises its CRR from 73.5\% to 76.3\%. Span protection is therefore the most useful of the three parts.
+The accuracy differences, however, are at most 0.6 points, which is the same size as the seed-to-seed spread. We therefore do not claim that any single part improves accuracy on its own.
+
+\input{tables/readers}
+
+\paragraph{Does a larger reader use the kept constraints?}
+We expected that a stronger reader would turn the CRR gain into an accuracy gain. Table~\ref{tab:readers} shows that it does not.
+With the 3B reader, \method{} beats ConKeep-base by $+1.4$ points at $r{=}0.1$ ($[+0.2, +2.6]$) but not at $r{=}0.2$ ($-0.2$, $[-1.3, +0.8]$), and with the 7B reader the difference at $r{=}0.2$ is $-0.3$ ($[-1.4, +0.9]$).
+The advantage over the retrained LLMLingua-2, in contrast, stays large for every reader ($+12.3$ and $+12.9$ points at $r{=}0.2$ for 3B and 7B).
+Larger readers also use the full context better. The gap between \method{} and the full context grows from 0.3 points with the 1.5B reader to 5.4 points with the 7B reader, and it comes mostly from real text: on SQuAD-C the 7B reader scores 86.5\% with the full context and 71.7\% with \method{}. A stronger reader can recover more from a long context, so an aggressive keep ratio costs more.
+
+\input{tables/pairs}
+
+\paragraph{Minimal pairs.}
+Table~\ref{tab:pairs} reports pair accuracy. Here the generic compressors collapse (1--8\%), because a reader that sees no evidence gives the same answer to both twins. The full context reaches only 58.7\% and 56.3\%, so even with all the evidence the 1.5B reader often ignores the one constraint that separates the twins. \method{} reaches 61.2\% and 65.3\% at $r{=}0.2$, above the full context and above both ConKeep-base and the retrained LLMLingua-2.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/acc_by_kind.pdf}
-\caption{Accuracy by question type on Syn-OOD at $r{=}0.2$. Black ticks: full context. All \textit{unless} questions in our generator have the gold answer \textit{no}, so a method that removes the evidence scores high on them by default (see text).}
+\caption{Accuracy by question type on Syn-OOD at $r{=}0.2$. Black ticks: full context. Yes and no answers are balanced within each yes/no type.}
 \label{fig:kind}
 \end{figure}
 
 \paragraph{Where the errors are.}
-Figure~\ref{fig:kind} splits Syn-OOD accuracy by question type. Generic compressors fail most on quantities and deadlines. For example, LLMLingua-2 answers 43\% of quantity questions and 2\% of deadline questions correctly, against 92\% and 99\% for \method{}. This is because they drop exactly the numbers and dates that hold the answer.
-On negation, both of our models reach about 96\%, which is above the full-context reader (89\%).
-Exceptions are hard for the reader itself. With the full context it answers only 55\% of exception questions correctly, which is close to chance. Compression helps here (76\% for \method{}), but the ceiling is set by the reader, and this limits how much a better compressor can show up in accuracy.
-Finally, the \textit{unless} type is not informative. We found that our generator gives the answer \textit{no} to every \textit{unless} question. The reader tends to answer \textit{no} when the evidence is missing, so Selective Context scores 100\% on this type even though it keeps almost none of the evidence. With the full context, the reader says \textit{yes} on 67\% of these questions and scores only 33\%.
-If we remove the \textit{unless} questions, the picture becomes even clearer. At $r{=}0.2$, \method{} scores 85.1\% on Syn-ID and 90.1\% on Syn-OOD, the full context scores 82.5\% and 81.7\%, and LLMLingua-2 scores 35.4\% and 39.6\%.
+Figure~\ref{fig:kind} splits Syn-OOD accuracy by question type. Generic compressors fail most on quantities and deadlines. For example, LLMLingua-2 answers 45\% of quantity questions and 3\% of deadline questions correctly, against 93\% and 100\% for \method{}. This is because they drop exactly the numbers and dates that hold the answer.
+On negation, both of our models reach about 98\%, which is above the full-context reader (89\%).
+Exceptions and \textit{unless} conditions are hard for the reader itself. With the full context it answers only 50\% of exception questions and 18\% of \textit{unless} questions correctly. Compression helps on exceptions (68\% for \method{}), but on \textit{unless} the full context, our models, BM25 and the retrained LLMLingua-2 all stay at 18--33\%, and the generic compressors score about 50\% only because they leave the reader with nothing to read and it gives the same answer every time. Here the ceiling is set by the reader, and this limits how much a better compressor can show up in accuracy.
 
 \begin{table}[t]
 \centering
@@ -263,30 +283,30 @@ If we remove the \textit{unless} questions, the picture becomes even clearer. At
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{0.98\columnwidth}@{}}
 \toprule
-\textbf{Q:} What did Tesla's design not need? \hfill \textbf{Gold:} commutator\\
-\textit{LLMLingua-2:} ``Tesla developed 1887 induction motor alternating \dots\ patented May sparking'' $\rightarrow$ \textit{sparking} \ding{55}\\
-\textit{ConKeep-base:} ``\dots\ simple self-starting design not need thus avoiding sparking maintenance \dots'' $\rightarrow$ \textit{Sparking} \ding{55}\\
-\textit{ConKeep:} ``\dots\ simple self-starting design \underline{not need commutator}, thus avoiding sparking \dots'' $\rightarrow$ \textit{commutator} \ding{51}\\
+\textbf{Q:} How many inhabitants does the Los Angeles area contain? \hfill \textbf{Gold:} 12 million\\
+\textit{LLMLingua-2:} ``\dots\ San Diego Santa Barbara \dots\ El Centro 12 San Diego 3 \dots\ 17.5 million 22 million'' $\rightarrow$ \textit{17.5 million} \ding{55}\\
+\textit{ConKeep-base:} ``\dots\ Los Angeles area over 12 inhabitants, Riverside-San Bernardino area over four inhabitants \dots'' $\rightarrow$ \textit{Over 12 inhabitants} \ding{55}\\
+\textit{ConKeep:} ``\dots\ Los Angeles area \underline{over 12 million inhabitants}, Riverside-San Bernardino area over four million \dots'' $\rightarrow$ \textit{Over 12 million} \ding{51}\\
 \midrule
 \textbf{Q:} How high is Victoria's Mount Bogong? \hfill \textbf{Gold:} 1,986\,m\\
 \textit{LLMLingua-2:} ``m Mount Bogong m plains Murray Ovens Goulburn \dots'' $\rightarrow$ \textit{4267 meters} \ding{55}\\
-\textit{ConKeep-base:} ``\dots\ alpine areas rise almost 2,000 m ft), Mount highest peak 1,986 ft).'' $\rightarrow$ \textit{1,986 ft} \ding{55}\\
-\textit{ConKeep:} ``\dots\ alpine areas rise almost 2,000 m (6,600 ft), Mount highest peak at \underline{1,986 m}'' $\rightarrow$ \textit{1,986 m} \ding{51}\\
+\textit{ConKeep-base:} ``\dots\ alpine areas rise almost 2,000 ft), Mount highest peak 1,986 ft).'' $\rightarrow$ \textit{1,986 ft} \ding{55}\\
+\textit{ConKeep:} ``\dots\ alpine areas rise almost 2,000 m highest peak at \underline{1,986 m} (6,516 ft).'' $\rightarrow$ \textit{1,986 m} \ding{51}\\
 \bottomrule
 \end{tabular}
-\caption{Real compressor outputs on SQuAD-C at $r{=}0.2$ (seed 0), shortened with ``\dots''. These cases were chosen to illustrate the mechanism. Over all three seeds at $r{=}0.2$, \method{} is right where ConKeep-base is wrong on 55 questions, and the reverse happens on 42.}
+\caption{Real compressor outputs on SQuAD-C at $r{=}0.2$ (seed 0), shortened with ``\dots''. These cases were chosen to illustrate the mechanism. Over all three seeds at $r{=}0.2$, \method{} is right where ConKeep-base is wrong on 99 questions, and the reverse happens on 86.}
 \label{tab:examples}
 \end{table}
 
 \paragraph{Examples.}
-Table~\ref{tab:examples} shows two real cases. In the first, ConKeep-base keeps \textit{not need} but drops its object, so the reader picks the nearest noun. In the second, ConKeep-base keeps the number \textit{1,986} but loses its unit and pairs it with \textit{ft}, while span decoding keeps \textit{1,986 m} as one unit. LLMLingua-2, which does not read the question, keeps mostly names and loses the evidence in both cases.
+Table~\ref{tab:examples} shows two real cases. In both, ConKeep-base keeps the number but drops the word that gives its size or unit: \textit{12} loses \textit{million}, and \textit{1,986} loses \textit{m} and is paired with \textit{ft}. Span decoding keeps \textit{over 12 million} and \textit{1,986 m} as single units. LLMLingua-2, which does not read the question, keeps mostly names and other numbers and loses the evidence in both cases.
 
 \input{tables/efficiency}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/acc_vs_energy.pdf}
-\caption{Mean accuracy over the three test sets against GPU energy per query (compression + reading) at $r{=}0.2$. Upper left is better.}
+\caption{Mean accuracy over the four test sets (Qwen2.5-1.5B) against GPU energy per query (compression + reading) at $r{=}0.2$. Upper left is better. The retrained LLMLingua-2 has the same architecture as the public model and is plotted with its measured cost.}
 \label{fig:energy}
 \end{figure}
 
@@ -300,18 +320,18 @@ Only the training-free baselines (truncation, random drop and BM25) use less ene
 \section{Limitations}
 
 We see five main limitations.
-First, the reader is small. A 1.5B reader fails on many exception questions even with the full context, which hides part of the effect of constraint retention. Larger readers (3B--7B) may turn the CRR gains into accuracy gains, and we plan to test this.
-Second, our synthetic generator has a bias. Every \textit{unless} question has the answer \textit{no}, so accuracy on this type does not measure constraint handling. We report it for completeness and will fix the generator.
-Third, the SQuAD-C labels used for training are approximate, and SQuAD rarely depends on a single negation, so SQuAD-C is a weaker test of constraint keeping than a purpose-built set. A human-written set of policy questions would be a better test.
-Fourth, we use the public LLMLingua-2 model without retraining it on our data. It was trained on meeting transcripts and does not read the question, so it is a fair baseline for an off-the-shelf compressor, but it is not a fair baseline for the LLMLingua-2 \emph{approach}. ConKeep-base plays that role.
-Fifth, our ablations use one seed, and our energy numbers come from one laptop GPU.
+First, larger readers did not turn the CRR gains into accuracy gains, and they lose more accuracy from compression than the 1.5B reader does. Our accuracy results therefore depend on the reader, and we cannot yet say which reader sizes benefit from constraint awareness.
+Second, even the full-context readers fail on many exception and \textit{unless} questions, so on these types accuracy measures the reader as much as the compressor.
+Third, the SQuAD-C labels used for training are approximate, SQuAD rarely depends on a single negation, and our tagger misses the affixal negations of CondaQA. A human-written set of policy questions would be a better test.
+Fourth, the 7B reader was run with one compressor seed and only at $r{=}0.2$, and the 3B and 7B readers are quantized to 4 bits.
+Fifth, our energy numbers come from one laptop GPU and were measured with the seed-0 models over the three original test sets.
 
 \section{Conclusion}
 
 We studied a failure of prompt compression that is easy to miss: deleting short words such as \textit{not}, \textit{unless} or a small number can reverse what the evidence says.
-We showed that a 14M-parameter, question-aware compressor keeps most of the reader's accuracy at a fifth of the words and with 4.6 times less energy, and that it far outperforms generic compressors that are 9 to 13 times larger.
-Making the compressor aware of constraints reliably keeps more of them on real text, but with a small reader this does not yet show up as a significant accuracy gain.
-We therefore suggest that compressors should be judged by what they keep, measured directly with metrics such as CRR, and not only by downstream accuracy with one reader.
+We showed that a 14M-parameter, question-aware compressor keeps the accuracy of a 1.5B reader at a fifth of the words and with 4.6 times less energy, and that it far outperforms generic compressors that are 9 to 13 times larger, including LLMLingua-2 retrained on the same data.
+Making the compressor aware of constraints reliably keeps more of them on real text, but this shows up as at most a small accuracy gain, and not at all with 3B and 7B readers.
+We therefore suggest that compressors should be judged by what they keep, measured directly with metrics such as CRR and minimal pairs, and not only by downstream accuracy with one reader.
 Our code, data generator and all results will be released.
 
 \bibliography{references}

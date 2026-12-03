@@ -1,0 +1,17 @@
+set,method,ratio,n,acc,crr
+syn_test_id,conkeep_base_s0,0.2,600,0.8233333333333334,1.0
+syn_test_id,conkeep_full_s0,0.2,600,0.82,1.0
+syn_test_id,full,1.0,600,0.82,1.0
+syn_test_id,llmlingua2_ft_s0,0.2,600,0.7983333333333333,0.9429696969696969
+syn_test_ood,conkeep_base_s0,0.2,600,0.795,0.9937073806658645
+syn_test_ood,conkeep_full_s0,0.2,600,0.7883333333333333,1.0
+syn_test_ood,full,1.0,600,0.7783333333333333,1.0
+syn_test_ood,llmlingua2_ft_s0,0.2,600,0.74,0.8697252306458083
+squad_test_constraint,conkeep_base_s0,0.2,600,0.7116666666666667,0.8026316688834679
+squad_test_constraint,conkeep_full_s0,0.2,600,0.7166666666666667,0.8469060036780612
+squad_test_constraint,full,1.0,600,0.865,1.0
+squad_test_constraint,llmlingua2_ft_s0,0.2,600,0.3416666666666667,0.39704409781485583
+condaqa_test,conkeep_base_s0,0.2,561,0.7379679144385026,0.6667367589827483
+condaqa_test,conkeep_full_s0,0.2,561,0.732620320855615,0.6628923562078642
+condaqa_test,full,1.0,561,0.8092691622103387,1.0
+condaqa_test,llmlingua2_ft_s0,0.2,561,0.6648841354723708,0.2803236078637148

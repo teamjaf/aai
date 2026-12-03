@@ -1,24 +1,25 @@
 \begin{table*}[t]
 \centering
-\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lcccccccccc}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccc}
 \toprule
- & \multicolumn{3}{c}{Syn-ID accuracy (\%)} & \multicolumn{3}{c}{Syn-OOD accuracy (\%)} & \multicolumn{3}{c}{SQuAD-C accuracy (\%)} & CRR (\%) \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-Keep ratio $r$ & 0.1 & 0.2 & 0.33 & 0.1 & 0.2 & 0.33 & 0.1 & 0.2 & 0.33 & avg@0.2 \\
+ & \multicolumn{3}{c}{Syn-ID accuracy (\%)} & \multicolumn{3}{c}{Syn-OOD accuracy (\%)} & \multicolumn{3}{c}{SQuAD-C accuracy (\%)} & \multicolumn{3}{c}{CondaQA accuracy (\%)} & CRR (\%) \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Keep ratio $r$ & 0.1 & 0.2 & 0.33 & 0.1 & 0.2 & 0.33 & 0.1 & 0.2 & 0.33 & 0.1 & 0.2 & 0.33 & avg@0.2 \\
 \midrule
-Full context ($r{=}1$) & \multicolumn{3}{c}{70.3} & \multicolumn{3}{c}{72.0} & \multicolumn{3}{c}{78.0} & 100.0 \\
+Full context ($r{=}1$) & \multicolumn{3}{c}{70.0} & \multicolumn{3}{c}{67.3} & \multicolumn{3}{c}{77.8} & \multicolumn{3}{c}{67.9} & 100.0 \\
 \midrule
-Truncation & 43.7 & 44.3 & 48.3 & 45.7 & 50.7 & 54.7 & 18.3 & 26.7 & 36.3 & 20.4 \\
-Random drop & 42.0 & 42.7 & 42.7 & 44.7 & 44.7 & 49.3 & 11.0 & 16.3 & 21.3 & 20.2 \\
-BM25 sentences & 61.7 & 75.7 & \textbf{76.7} & 66.3 & \textbf{85.7} & \textbf{83.0} & 25.3 & 38.0 & 54.0 & 78.7 \\
-Selective Context & 41.3 & 41.0 & 40.0 & 42.0 & 44.0 & 43.7 & 15.7 & 25.3 & 32.7 & 21.0 \\
-LLMLingua-2 (177M) & 44.0 & 47.7 & 47.3 & 45.3 & 50.7 & 54.3 & 20.7 & 32.0 & 39.0 & 27.2 \\
-ConKeep-base (14M) & \textbf{76.8$_{\pm2.0}$} & 74.9$_{\pm3.3}$ & \textbf{76.7$_{\pm0.7}$} & 84.7$_{\pm1.2}$ & 82.7$_{\pm2.2}$ & 79.6$_{\pm1.3}$ & 44.3$_{\pm2.4}$ & 62.4$_{\pm1.5}$ & 69.6$_{\pm0.5}$ & 93.3 \\
-ConKeep (14M, ours) & 75.9$_{\pm0.8}$ & \textbf{75.8$_{\pm2.1}$} & 74.8$_{\pm0.7}$ & \textbf{85.2$_{\pm0.8}$} & 84.0$_{\pm0.9}$ & 78.7$_{\pm1.2}$ & \textbf{46.4$_{\pm3.2}$} & \textbf{63.9$_{\pm1.6}$} & \textbf{69.8$_{\pm0.4}$} & 94.7 \\
+Truncation & 35.0 & 38.2 & 41.8 & 33.3 & 38.2 & 43.3 & 17.2 & 26.2 & 36.5 & 58.8 & 58.5 & 61.5 & 20.0 \\
+Random drop & 31.2 & 32.5 & 34.0 & 32.7 & 33.7 & 33.8 & 9.8 & 15.3 & 19.0 & 57.4 & 57.6 & 59.4 & 19.3 \\
+BM25 sentences & 58.5 & \textbf{74.8} & \textbf{75.8} & 50.5 & 75.0 & \textbf{76.2} & 26.5 & 37.8 & 54.7 & 62.0 & 63.5 & 64.7 & 65.8 \\
+Selective Context & 30.8 & 30.2 & 34.5 & 30.3 & 31.3 & 34.8 & 14.8 & 25.3 & 34.0 & 57.8 & 56.5 & 56.7 & 23.7 \\
+LLMLingua-2 (public) & 34.5 & 38.5 & 43.8 & 34.3 & 40.0 & 42.7 & 21.3 & 31.8 & 40.8 & 57.4 & 59.4 & 62.2 & 29.2 \\
+LLMLingua-2 (retrained) & 48.5 & 70.0 & 72.3 & 50.0 & 67.5 & 70.8 & 17.2 & 30.2 & 44.5 & 58.1 & 60.8 & 60.6 & 62.3 \\
+ConKeep-base (14M) & \textbf{73.1$_{\pm0.3}$} & 73.4$_{\pm0.3}$ & 73.7$_{\pm0.4}$ & 76.2$_{\pm0.8}$ & 76.7$_{\pm1.5}$ & 73.7$_{\pm1.1}$ & 45.2$_{\pm2.1}$ & 64.3$_{\pm0.6}$ & 71.3$_{\pm0.2}$ & \textbf{62.9$_{\pm1.0}$} & \textbf{65.6$_{\pm1.1}$} & 66.0$_{\pm0.8}$ & 86.6 \\
+ConKeep (14M, ours) & \textbf{73.1$_{\pm0.1}$} & 73.8$_{\pm0.4}$ & 74.0$_{\pm0.7}$ & \textbf{77.4$_{\pm0.7}$} & \textbf{77.4$_{\pm1.2}$} & 73.3$_{\pm1.3}$ & \textbf{47.8$_{\pm1.8}$} & \textbf{65.1$_{\pm1.1}$} & \textbf{71.7$_{\pm1.3}$} & 61.5$_{\pm0.9}$ & 65.5$_{\pm1.3}$ & \textbf{67.0$_{\pm0.7}$} & 88.0 \\
 \bottomrule
-\end{tabular}
-\caption{Downstream accuracy of a Qwen2.5-1.5B-Instruct reader on compressed contexts at different keep ratios $r$ (fraction of context words kept). ConKeep rows: mean$\pm$std over 3 training seeds. CRR: constraint retention rate (share of answer-relevant constraint words kept), averaged over the three test sets at $r{=}0.2$. Best compressed result per column in bold.}
+\end{tabular}}
+\caption{Downstream accuracy of a Qwen2.5-1.5B-Instruct reader on compressed contexts at different keep ratios $r$ (fraction of context words kept). ConKeep rows: mean$\pm$std over 3 training seeds. CRR: constraint retention rate (share of answer-relevant constraint words kept; for CondaQA, share of annotated negation cues kept), averaged over the four test sets at $r{=}0.2$. Best compressed result per column in bold.}
 \label{tab:main}
 \end{table*}

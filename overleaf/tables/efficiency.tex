@@ -17,6 +17,6 @@ ConKeep-base (14M) & 14M & 100 & 15.9 & 102 & 4.51 \\
 ConKeep (14M, ours) & 14M & 100 & 17.5 & 98 & 4.37 \\
 \bottomrule
 \end{tabular}
-\caption{Cost per query at $r{=}0.2$, averaged over the three test sets (RTX~4050 Laptop GPU, 6\,GB; seed 0). Tok.: reader prompt tokens; Comp.: compressor time per query (unbatched); Read: reader time per query (batch 32, up to 16 new tokens); Energy: GPU energy for compression + reading.}
+\caption{Cost per query at $r{=}0.2$, averaged over Syn-ID, Syn-OOD and SQuAD-C (RTX~4050 Laptop GPU, 6\,GB; seed 0). The retrained LLMLingua-2 has the same architecture and cost as the public model. Tok.: reader prompt tokens; Comp.: compressor time per query (unbatched); Read: reader time per query (batch 32, up to 16 new tokens); Energy: GPU energy for compression + reading.}
 \label{tab:efficiency}
 \end{table}

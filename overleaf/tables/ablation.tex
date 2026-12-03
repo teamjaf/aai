@@ -1,20 +1,21 @@
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
- & \multicolumn{2}{c}{$r{=}0.2$} & \multicolumn{2}{c}{$r{=}0.33$} \\
+ & \multicolumn{2}{c}{$r{=}0.1$} & \multicolumn{2}{c}{$r{=}0.2$} \\
  & Acc & CRR & Acc & CRR \\
 \midrule
-ConKeep (full) & 73.0 & 94.6 & 74.1 & 97.8 \\
-\quad $-$ span-protected decoding & 72.2 & 93.6 & 73.9 & 97.3 \\
-\quad $-$ constraint-type embeddings & 74.1 & 94.1 & 72.8 & 97.1 \\
-\quad $-$ constraint-weighted loss & 72.7 & 93.8 & 74.1 & 97.3 \\
-ConKeep-base (none of the three) & 71.1 & 92.7 & 74.9 & 96.9 \\
-ConKeep-base $+$ span decoding & 72.8 & 93.6 & 74.4 & 97.3 \\
+ConKeep (full) & 65.0$_{\pm0.4}$ & 76.8$_{\pm1.5}$ & 70.5$_{\pm0.9}$ & 88.0$_{\pm0.8}$ \\
+\quad $-$ span-protected decoding & 64.5$_{\pm0.5}$ & 74.2$_{\pm1.4}$ & 70.1$_{\pm0.7}$ & 86.8$_{\pm0.8}$ \\
+\quad $-$ constraint-type embeddings & 64.6$_{\pm0.8}$ & 76.6$_{\pm1.9}$ & 70.4$_{\pm0.9}$ & 87.6$_{\pm1.1}$ \\
+\quad $-$ constraint-weighted loss & 64.6$_{\pm0.4}$ & 75.8$_{\pm2.0}$ & 70.3$_{\pm0.8}$ & 87.3$_{\pm0.9}$ \\
+ConKeep-base (none of the three) & 64.4$_{\pm0.5}$ & 73.5$_{\pm1.5}$ & 70.0$_{\pm0.7}$ & 86.6$_{\pm0.5}$ \\
+ConKeep-base $+$ span decoding & 64.8$_{\pm0.7}$ & 76.3$_{\pm1.6}$ & 70.2$_{\pm0.6}$ & 87.8$_{\pm0.5}$ \\
 \bottomrule
-\end{tabular}
-\caption{Ablations (seed 0 only), accuracy and CRR (\%) averaged over Syn-ID, Syn-OOD and SQuAD-C. Seed-to-seed standard deviation of the full model is 1--3 accuracy points (Table~\ref{tab:main}), so accuracy differences between rows are within noise.}
+\end{tabular}}
+\caption{Ablations: accuracy and CRR (\%) averaged over the four test sets, mean$\pm$std over 3 training seeds.}
 \label{tab:ablation}
 \end{table}

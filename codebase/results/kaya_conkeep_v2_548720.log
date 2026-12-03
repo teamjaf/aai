@@ -1,0 +1,304 @@
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+=== k040.hpc.uwa.edu.au Thu Dec  3 14:09:33 AWST 2026
+Tesla V100-PCIE-16GB, 16384 MiB
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<02:36,  2.16it/s]Loading weights:  19%|█▉        | 65/338 [00:00<00:01, 152.14it/s]Loading weights:  30%|███       | 103/338 [00:00<00:01, 169.19it/s]Loading weights:  39%|███▉      | 133/338 [00:00<00:01, 180.85it/s]Loading weights:  47%|████▋     | 159/338 [00:01<00:01, 175.98it/s]Loading weights:  54%|█████▍    | 182/338 [00:01<00:00, 174.99it/s]Loading weights:  60%|██████    | 203/338 [00:01<00:00, 166.43it/s]Loading weights:  66%|██████▌   | 222/338 [00:01<00:00, 159.14it/s]Loading weights:  72%|███████▏  | 243/338 [00:01<00:00, 167.93it/s]Loading weights:  79%|███████▉  | 267/338 [00:01<00:00, 158.35it/s]Loading weights:  86%|████████▋ | 292/338 [00:01<00:00, 172.59it/s]Loading weights:  93%|█████████▎| 313/338 [00:01<00:00, 177.48it/s]Loading weights:  98%|█████████▊| 332/338 [00:02<00:00, 169.69it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 160.75it/s]
+read syn_test_id: 43800 rows, 0 unique new prompts
+syn_test_id            full                   r=1.00 acc=0.700 crr=1.000
+syn_test_id            truncate               r=0.20 acc=0.382 crr=0.194
+syn_test_id            random                 r=0.20 acc=0.325 crr=0.191
+syn_test_id            bm25                   r=0.20 acc=0.748 crr=0.949
+syn_test_id            selective_context      r=0.20 acc=0.302 crr=0.162
+syn_test_id            llmlingua2             r=0.20 acc=0.385 crr=0.245
+syn_test_id            conkeep_base_s0        r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_base+span_s0       r=0.20 acc=0.735 crr=1.000
+syn_test_id            conkeep_full_s0        r=0.20 acc=0.740 crr=1.000
+syn_test_id            abl_full-span_s0       r=0.20 acc=0.737 crr=1.000
+syn_test_id            llmlingua2_ft_s0       r=0.20 acc=0.700 crr=0.943
+syn_test_id            abl_noemb_s0           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s0        r=0.20 acc=0.713 crr=1.000
+syn_test_id            conkeep_base_s1        r=0.20 acc=0.730 crr=1.000
+syn_test_id            abl_base+span_s1       r=0.20 acc=0.728 crr=1.000
+syn_test_id            conkeep_full_s1        r=0.20 acc=0.733 crr=1.000
+syn_test_id            abl_full-span_s1       r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_noemb_s1           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s1        r=0.20 acc=0.745 crr=1.000
+syn_test_id            conkeep_base_s2        r=0.20 acc=0.735 crr=1.000
+syn_test_id            abl_base+span_s2       r=0.20 acc=0.740 crr=1.000
+syn_test_id            conkeep_full_s2        r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_full-span_s2       r=0.20 acc=0.732 crr=1.000
+syn_test_id            abl_noemb_s2           r=0.20 acc=0.743 crr=1.000
+syn_test_id            abl_noweight_s2        r=0.20 acc=0.750 crr=1.000
+read syn_test_ood: 43800 rows, 18310 unique new prompts
+  syn_test_ood 1024/18310 (9s)
+  syn_test_ood 2048/18310 (17s)
+  syn_test_ood 3072/18310 (25s)
+  syn_test_ood 4096/18310 (33s)
+  syn_test_ood 5120/18310 (44s)
+  syn_test_ood 6144/18310 (53s)
+  syn_test_ood 7168/18310 (62s)
+  syn_test_ood 8192/18310 (73s)
+  syn_test_ood 9216/18310 (82s)
+  syn_test_ood 10240/18310 (92s)
+  syn_test_ood 11264/18310 (103s)
+  syn_test_ood 12288/18310 (113s)
+  syn_test_ood 13312/18310 (124s)
+  syn_test_ood 14336/18310 (135s)
+  syn_test_ood 15360/18310 (146s)
+  syn_test_ood 16384/18310 (157s)
+  syn_test_ood 17408/18310 (168s)
+  syn_test_ood 18310/18310 (185s)
+syn_test_ood           full                   r=1.00 acc=0.673 crr=1.000
+syn_test_ood           truncate               r=0.20 acc=0.382 crr=0.181
+syn_test_ood           random                 r=0.20 acc=0.337 crr=0.200
+syn_test_ood           bm25                   r=0.20 acc=0.750 crr=0.931
+syn_test_ood           selective_context      r=0.20 acc=0.313 crr=0.183
+syn_test_ood           llmlingua2             r=0.20 acc=0.400 crr=0.240
+syn_test_ood           conkeep_base_s0        r=0.20 acc=0.757 crr=0.994
+syn_test_ood           abl_base+span_s0       r=0.20 acc=0.763 crr=0.999
+syn_test_ood           conkeep_full_s0        r=0.20 acc=0.760 crr=1.000
+syn_test_ood           abl_full-span_s0       r=0.20 acc=0.755 crr=0.997
+syn_test_ood           llmlingua2_ft_s0       r=0.20 acc=0.675 crr=0.870
+syn_test_ood           abl_noemb_s0           r=0.20 acc=0.757 crr=1.000
+syn_test_ood           abl_noweight_s0        r=0.20 acc=0.767 crr=0.999
+syn_test_ood           conkeep_base_s1        r=0.20 acc=0.760 crr=0.997
+syn_test_ood           abl_base+span_s1       r=0.20 acc=0.773 crr=0.999
+syn_test_ood           conkeep_full_s1        r=0.20 acc=0.778 crr=0.999
+syn_test_ood           abl_full-span_s1       r=0.20 acc=0.777 crr=0.998
+syn_test_ood           abl_noemb_s1           r=0.20 acc=0.787 crr=1.000
+syn_test_ood           abl_noweight_s1        r=0.20 acc=0.783 crr=1.000
+syn_test_ood           conkeep_base_s2        r=0.20 acc=0.783 crr=0.996
+syn_test_ood           abl_base+span_s2       r=0.20 acc=0.777 crr=0.997
+syn_test_ood           conkeep_full_s2        r=0.20 acc=0.783 crr=0.997
+syn_test_ood           abl_full-span_s2       r=0.20 acc=0.773 crr=0.996
+syn_test_ood           abl_noemb_s2           r=0.20 acc=0.785 crr=0.998
+syn_test_ood           abl_noweight_s2        r=0.20 acc=0.772 crr=0.998
+read squad_test_constraint: 43800 rows, 34881 unique new prompts
+  squad_test_constraint 1024/34881 (11s)
+  squad_test_constraint 2048/34881 (23s)
+  squad_test_constraint 3072/34881 (34s)
+  squad_test_constraint 4096/34881 (45s)
+  squad_test_constraint 5120/34881 (57s)
+  squad_test_constraint 6144/34881 (68s)
+  squad_test_constraint 7168/34881 (80s)
+  squad_test_constraint 8192/34881 (91s)
+  squad_test_constraint 9216/34881 (104s)
+  squad_test_constraint 10240/34881 (115s)
+  squad_test_constraint 11264/34881 (127s)
+  squad_test_constraint 12288/34881 (139s)
+  squad_test_constraint 13312/34881 (152s)
+  squad_test_constraint 14336/34881 (164s)
+  squad_test_constraint 15360/34881 (176s)
+  squad_test_constraint 16384/34881 (189s)
+  squad_test_constraint 17408/34881 (202s)
+  squad_test_constraint 18432/34881 (215s)
+  squad_test_constraint 19456/34881 (229s)
+  squad_test_constraint 20480/34881 (243s)
+  squad_test_constraint 21504/34881 (256s)
+  squad_test_constraint 22528/34881 (270s)
+  squad_test_constraint 23552/34881 (285s)
+  squad_test_constraint 24576/34881 (300s)
+  squad_test_constraint 25600/34881 (315s)
+  squad_test_constraint 26624/34881 (330s)
+  squad_test_constraint 27648/34881 (346s)
+  squad_test_constraint 28672/34881 (361s)
+  squad_test_constraint 29696/34881 (377s)
+  squad_test_constraint 30720/34881 (394s)
+  squad_test_constraint 31744/34881 (413s)
+  squad_test_constraint 32768/34881 (430s)
+  squad_test_constraint 33792/34881 (449s)
+  squad_test_constraint 34816/34881 (484s)
+  squad_test_constraint 34881/34881 (487s)
+squad_test_constraint  full                   r=1.00 acc=0.778 crr=1.000
+squad_test_constraint  truncate               r=0.20 acc=0.262 crr=0.264
+squad_test_constraint  random                 r=0.20 acc=0.153 crr=0.193
+squad_test_constraint  bm25                   r=0.20 acc=0.378 crr=0.401
+squad_test_constraint  selective_context      r=0.20 acc=0.253 crr=0.265
+squad_test_constraint  llmlingua2             r=0.20 acc=0.318 crr=0.360
+squad_test_constraint  conkeep_base_s0        r=0.20 acc=0.642 crr=0.803
+squad_test_constraint  abl_base+span_s0       r=0.20 acc=0.658 crr=0.833
+squad_test_constraint  conkeep_full_s0        r=0.20 acc=0.642 crr=0.847
+squad_test_constraint  abl_full-span_s0       r=0.20 acc=0.633 crr=0.818
+squad_test_constraint  llmlingua2_ft_s0       r=0.20 acc=0.302 crr=0.397
+squad_test_constraint  abl_noemb_s0           r=0.20 acc=0.637 crr=0.841
+squad_test_constraint  abl_noweight_s0        r=0.20 acc=0.632 crr=0.826
+squad_test_constraint  conkeep_base_s1        r=0.20 acc=0.638 crr=0.806
+squad_test_constraint  abl_base+span_s1       r=0.20 acc=0.628 crr=0.833
+squad_test_constraint  conkeep_full_s1        r=0.20 acc=0.647 crr=0.834
+squad_test_constraint  abl_full-span_s1       r=0.20 acc=0.647 crr=0.802
+squad_test_constraint  abl_noemb_s1           r=0.20 acc=0.640 crr=0.828
+squad_test_constraint  abl_noweight_s1        r=0.20 acc=0.632 crr=0.830
+squad_test_constraint  conkeep_base_s2        r=0.20 acc=0.650 crr=0.819
+squad_test_constraint  abl_base+span_s2       r=0.20 acc=0.655 crr=0.853
+squad_test_constraint  conkeep_full_s2        r=0.20 acc=0.663 crr=0.866
+squad_test_constraint  abl_full-span_s2       r=0.20 acc=0.665 crr=0.837
+squad_test_constraint  abl_noemb_s2           r=0.20 acc=0.658 crr=0.856
+squad_test_constraint  abl_noweight_s2        r=0.20 acc=0.653 crr=0.845
+read condaqa_test: 40953 rows, 32823 unique new prompts
+  condaqa_test 1024/32823 (7s)
+  condaqa_test 2048/32823 (14s)
+  condaqa_test 3072/32823 (20s)
+  condaqa_test 4096/32823 (27s)
+  condaqa_test 5120/32823 (34s)
+  condaqa_test 6144/32823 (42s)
+  condaqa_test 7168/32823 (49s)
+  condaqa_test 8192/32823 (56s)
+  condaqa_test 9216/32823 (64s)
+  condaqa_test 10240/32823 (71s)
+  condaqa_test 11264/32823 (79s)
+  condaqa_test 12288/32823 (86s)
+  condaqa_test 13312/32823 (94s)
+  condaqa_test 14336/32823 (102s)
+  condaqa_test 15360/32823 (111s)
+  condaqa_test 16384/32823 (120s)
+  condaqa_test 17408/32823 (128s)
+  condaqa_test 18432/32823 (137s)
+  condaqa_test 19456/32823 (145s)
+  condaqa_test 20480/32823 (154s)
+  condaqa_test 21504/32823 (163s)
+  condaqa_test 22528/32823 (173s)
+  condaqa_test 23552/32823 (182s)
+  condaqa_test 24576/32823 (192s)
+  condaqa_test 25600/32823 (202s)
+  condaqa_test 26624/32823 (212s)
+  condaqa_test 27648/32823 (223s)
+  condaqa_test 28672/32823 (234s)
+  condaqa_test 29696/32823 (245s)
+  condaqa_test 30720/32823 (258s)
+  condaqa_test 31744/32823 (270s)
+  condaqa_test 32768/32823 (287s)
+  condaqa_test 32823/32823 (289s)
+condaqa_test           full                   r=1.00 acc=0.679 crr=1.000
+condaqa_test           truncate               r=0.20 acc=0.585 crr=0.163
+condaqa_test           random                 r=0.20 acc=0.576 crr=0.189
+condaqa_test           bm25                   r=0.20 acc=0.635 crr=0.351
+condaqa_test           selective_context      r=0.20 acc=0.565 crr=0.336
+condaqa_test           llmlingua2             r=0.20 acc=0.594 crr=0.322
+condaqa_test           conkeep_base_s0        r=0.20 acc=0.643 crr=0.667
+condaqa_test           abl_base+span_s0       r=0.20 acc=0.649 crr=0.672
+condaqa_test           conkeep_full_s0        r=0.20 acc=0.640 crr=0.663
+condaqa_test           abl_full-span_s0       r=0.20 acc=0.645 crr=0.654
+condaqa_test           llmlingua2_ft_s0       r=0.20 acc=0.608 crr=0.280
+condaqa_test           abl_noemb_s0           r=0.20 acc=0.654 crr=0.647
+condaqa_test           abl_noweight_s0        r=0.20 acc=0.661 crr=0.667
+condaqa_test           conkeep_base_s1        r=0.20 acc=0.660 crr=0.641
+condaqa_test           abl_base+span_s1       r=0.20 acc=0.656 crr=0.661
+condaqa_test           conkeep_full_s1        r=0.20 acc=0.665 crr=0.659
+condaqa_test           abl_full-span_s1       r=0.20 acc=0.643 crr=0.644
+condaqa_test           abl_noemb_s1           r=0.20 acc=0.640 crr=0.645
+condaqa_test           abl_noweight_s1        r=0.20 acc=0.665 crr=0.630
+condaqa_test           conkeep_base_s2        r=0.20 acc=0.665 crr=0.665
+condaqa_test           abl_base+span_s2       r=0.20 acc=0.661 crr=0.684
+condaqa_test           conkeep_full_s2        r=0.20 acc=0.661 crr=0.690
+condaqa_test           abl_full-span_s2       r=0.20 acc=0.658 crr=0.673
+condaqa_test           abl_noemb_s2           r=0.20 acc=0.668 crr=0.698
+condaqa_test           abl_noweight_s2        r=0.20 acc=0.658 crr=0.685
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<03:05,  2.33it/s]Loading weights:   1%|          | 4/434 [00:00<00:50,  8.52it/s]Loading weights:   3%|▎         | 11/434 [00:00<00:18, 23.27it/s]Loading weights:   4%|▍         | 17/434 [00:00<00:13, 31.42it/s]Loading weights:   6%|▌         | 27/434 [00:00<00:08, 45.79it/s]Loading weights:   8%|▊         | 33/434 [00:01<00:08, 44.81it/s]Loading weights:   9%|▉         | 39/434 [00:01<00:08, 47.61it/s]Loading weights:  10%|█         | 45/434 [00:01<00:07, 48.65it/s]Loading weights:  12%|█▏        | 52/434 [00:01<00:07, 51.00it/s]Loading weights:  14%|█▎        | 59/434 [00:01<00:07, 52.83it/s]Loading weights:  15%|█▍        | 65/434 [00:01<00:07, 50.23it/s]Loading weights:  18%|█▊        | 76/434 [00:01<00:05, 62.49it/s]Loading weights:  19%|█▉        | 83/434 [00:01<00:05, 60.39it/s]Loading weights:  21%|██        | 90/434 [00:02<00:06, 56.71it/s]Loading weights:  23%|██▎       | 99/434 [00:02<00:05, 61.36it/s]Loading weights:  24%|██▍       | 106/434 [00:02<00:05, 61.81it/s]Loading weights:  26%|██▌       | 113/434 [00:02<00:06, 51.97it/s]Loading weights:  29%|██▊       | 124/434 [00:02<00:05, 61.13it/s]Loading weights:  31%|███       | 135/434 [00:02<00:04, 69.04it/s]Loading weights:  33%|███▎      | 143/434 [00:02<00:04, 62.94it/s]Loading weights:  35%|███▍      | 150/434 [00:03<00:04, 59.52it/s]Loading weights:  37%|███▋      | 159/434 [00:03<00:04, 63.65it/s]Loading weights:  38%|███▊      | 167/434 [00:03<00:04, 66.21it/s]Loading weights:  40%|████      | 174/434 [00:03<00:04, 63.35it/s]Loading weights:  42%|████▏     | 183/434 [00:03<00:03, 68.80it/s]Loading weights:  44%|████▍     | 191/434 [00:03<00:03, 68.03it/s]Loading weights:  46%|████▌     | 198/434 [00:03<00:03, 65.29it/s]Loading weights:  48%|████▊     | 207/434 [00:03<00:03, 67.41it/s]Loading weights:  49%|████▉     | 214/434 [00:03<00:03, 65.77it/s]Loading weights:  51%|█████     | 221/434 [00:04<00:03, 55.77it/s]Loading weights:  53%|█████▎    | 231/434 [00:04<00:03, 59.46it/s]Loading weights:  55%|█████▍    | 238/434 [00:04<00:03, 60.23it/s]Loading weights:  56%|█████▋    | 245/434 [00:04<00:03, 53.70it/s]Loading weights:  59%|█████▉    | 256/434 [00:04<00:02, 62.18it/s]Loading weights:  61%|██████    | 263/434 [00:04<00:02, 61.55it/s]Loading weights:  62%|██████▏   | 270/434 [00:04<00:02, 58.70it/s]Loading weights:  65%|██████▍   | 280/434 [00:05<00:02, 65.33it/s]Loading weights:  67%|██████▋   | 291/434 [00:05<00:01, 74.76it/s]Loading weights:  69%|██████▉   | 299/434 [00:05<00:01, 69.07it/s]Loading weights:  71%|███████   | 307/434 [00:05<00:01, 68.21it/s]Loading weights:  73%|███████▎  | 315/434 [00:05<00:01, 70.51it/s]Loading weights:  74%|███████▍  | 323/434 [00:05<00:01, 67.78it/s]Loading weights:  76%|███████▌  | 330/434 [00:05<00:01, 63.80it/s]Loading weights:  78%|███████▊  | 340/434 [00:05<00:01, 66.93it/s]Loading weights:  80%|███████▉  | 347/434 [00:06<00:01, 67.44it/s]Loading weights:  82%|████████▏ | 354/434 [00:06<00:01, 60.09it/s]Loading weights:  84%|████████▍ | 364/434 [00:06<00:01, 65.59it/s]Loading weights:  86%|████████▌ | 373/434 [00:06<00:00, 71.40it/s]Loading weights:  88%|████████▊ | 381/434 [00:06<00:00, 67.73it/s]Loading weights:  90%|████████▉ | 389/434 [00:06<00:00, 64.85it/s]Loading weights:  92%|█████████▏| 399/434 [00:06<00:00, 72.42it/s]Loading weights:  94%|█████████▍| 407/434 [00:06<00:00, 73.16it/s]Loading weights:  96%|█████████▌| 415/434 [00:07<00:00, 68.75it/s]Loading weights:  98%|█████████▊| 424/434 [00:07<00:00, 69.04it/s]Loading weights: 100%|██████████| 434/434 [00:07<00:00, 59.84it/s]
+qwen3b syn_test_id            conkeep_base_s0        r=0.10 acc=0.792
+qwen3b syn_test_id            conkeep_base_s0        r=0.20 acc=0.770
+qwen3b syn_test_id            conkeep_full_s0        r=0.10 acc=0.793
+qwen3b syn_test_id            conkeep_full_s0        r=0.20 acc=0.778
+qwen3b syn_test_id            full                   r=1.00 acc=0.755
+qwen3b syn_test_id            llmlingua2             r=0.10 acc=0.358
+qwen3b syn_test_id            llmlingua2             r=0.20 acc=0.405
+qwen3b syn_test_id            llmlingua2_ft_s0       r=0.10 acc=0.552
+qwen3b syn_test_id            llmlingua2_ft_s0       r=0.20 acc=0.732
+qwen3b syn_test_ood           conkeep_base_s0        r=0.10 acc=0.760
+qwen3b syn_test_ood           conkeep_base_s0        r=0.20 acc=0.785
+qwen3b syn_test_ood           conkeep_full_s0        r=0.10 acc=0.780
+qwen3b syn_test_ood           conkeep_full_s0        r=0.20 acc=0.782
+qwen3b syn_test_ood           full                   r=1.00 acc=0.730
+qwen3b syn_test_ood           llmlingua2             r=0.10 acc=0.355
+qwen3b syn_test_ood           llmlingua2             r=0.20 acc=0.412
+qwen3b syn_test_ood           llmlingua2_ft_s0       r=0.10 acc=0.523
+qwen3b syn_test_ood           llmlingua2_ft_s0       r=0.20 acc=0.730
+qwen3b squad_test_constraint  conkeep_base_s0        r=0.10 acc=0.435
+qwen3b squad_test_constraint  conkeep_base_s0        r=0.20 acc=0.667
+qwen3b squad_test_constraint  conkeep_full_s0        r=0.10 acc=0.460
+qwen3b squad_test_constraint  conkeep_full_s0        r=0.20 acc=0.650
+qwen3b squad_test_constraint  full                   r=1.00 acc=0.832
+qwen3b squad_test_constraint  llmlingua2             r=0.10 acc=0.185
+qwen3b squad_test_constraint  llmlingua2             r=0.20 acc=0.300
+qwen3b squad_test_constraint  llmlingua2_ft_s0       r=0.10 acc=0.173
+qwen3b squad_test_constraint  llmlingua2_ft_s0       r=0.20 acc=0.313
+qwen3b condaqa_test           conkeep_base_s0        r=0.10 acc=0.617
+qwen3b condaqa_test           conkeep_base_s0        r=0.20 acc=0.651
+qwen3b condaqa_test           conkeep_full_s0        r=0.10 acc=0.624
+qwen3b condaqa_test           conkeep_full_s0        r=0.20 acc=0.654
+qwen3b condaqa_test           full                   r=1.00 acc=0.686
+qwen3b condaqa_test           llmlingua2             r=0.10 acc=0.592
+qwen3b condaqa_test           llmlingua2             r=0.20 acc=0.602
+qwen3b condaqa_test           llmlingua2_ft_s0       r=0.10 acc=0.594
+qwen3b condaqa_test           llmlingua2_ft_s0       r=0.20 acc=0.602
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]Loading weights:   0%|          | 1/339 [00:00<04:17,  1.31it/s]Loading weights:   1%|          | 2/339 [00:01<04:14,  1.32it/s]Loading weights:   1%|          | 4/339 [00:01<01:48,  3.08it/s]Loading weights:   1%|▏         | 5/339 [00:01<01:25,  3.92it/s]Loading weights:   2%|▏         | 7/339 [00:01<00:52,  6.28it/s]Loading weights:   4%|▍         | 14/339 [00:01<00:18, 17.15it/s]Loading weights:   5%|▌         | 18/339 [00:02<00:21, 15.02it/s]Loading weights:   8%|▊         | 28/339 [00:02<00:12, 24.65it/s]Loading weights:   9%|▉         | 32/339 [00:02<00:13, 22.33it/s]Loading weights:  11%|█         | 38/339 [00:02<00:10, 28.36it/s]Loading weights:  12%|█▏        | 42/339 [00:03<00:13, 22.08it/s]Loading weights:  15%|█▌        | 52/339 [00:03<00:09, 30.61it/s]Loading weights:  17%|█▋        | 56/339 [00:03<00:10, 27.73it/s]Loading weights:  19%|█▉        | 64/339 [00:03<00:08, 33.04it/s]Loading weights:  20%|██        | 68/339 [00:03<00:09, 29.34it/s]Loading weights:  22%|██▏       | 76/339 [00:04<00:07, 33.06it/s]Loading weights:  24%|██▎       | 80/339 [00:04<00:08, 29.21it/s]Loading weights:  26%|██▌       | 88/339 [00:04<00:07, 33.51it/s]Loading weights:  27%|██▋       | 92/339 [00:04<00:08, 29.26it/s]Loading weights:  29%|██▉       | 98/339 [00:04<00:06, 34.61it/s]Loading weights:  30%|███       | 102/339 [00:05<00:09, 25.48it/s]Loading weights:  33%|███▎      | 112/339 [00:05<00:06, 33.58it/s]Loading weights:  34%|███▍      | 116/339 [00:05<00:07, 30.00it/s]Loading weights:  37%|███▋      | 124/339 [00:05<00:06, 33.41it/s]Loading weights:  38%|███▊      | 128/339 [00:05<00:07, 29.97it/s]Loading weights:  40%|████      | 136/339 [00:05<00:05, 35.43it/s]Loading weights:  41%|████▏     | 140/339 [00:06<00:06, 30.79it/s]Loading weights:  44%|████▎     | 148/339 [00:06<00:05, 35.84it/s]Loading weights:  45%|████▍     | 152/339 [00:06<00:05, 31.53it/s]Loading weights:  47%|████▋     | 160/339 [00:06<00:05, 35.71it/s]Loading weights:  48%|████▊     | 164/339 [00:06<00:05, 30.97it/s]Loading weights:  50%|████▉     | 169/339 [00:06<00:04, 34.57it/s]Loading weights:  51%|█████     | 173/339 [00:07<00:05, 29.32it/s]Loading weights:  53%|█████▎    | 178/339 [00:07<00:04, 32.34it/s]Loading weights:  54%|█████▍    | 184/339 [00:07<00:04, 36.81it/s]Loading weights:  55%|█████▌    | 188/339 [00:07<00:04, 31.36it/s]Loading weights:  58%|█████▊    | 196/339 [00:07<00:04, 35.05it/s]Loading weights:  59%|█████▉    | 200/339 [00:07<00:04, 30.86it/s]Loading weights:  61%|██████▏   | 208/339 [00:08<00:03, 36.28it/s]Loading weights:  63%|██████▎   | 212/339 [00:08<00:04, 31.24it/s]Loading weights:  65%|██████▍   | 220/339 [00:08<00:03, 36.49it/s]Loading weights:  66%|██████▌   | 224/339 [00:08<00:03, 31.34it/s]Loading weights:  68%|██████▊   | 232/339 [00:08<00:03, 34.80it/s]Loading weights:  70%|██████▉   | 236/339 [00:09<00:03, 29.88it/s]Loading weights:  72%|███████▏  | 244/339 [00:09<00:02, 35.35it/s]Loading weights:  73%|███████▎  | 248/339 [00:09<00:02, 30.55it/s]Loading weights:  76%|███████▌  | 256/339 [00:09<00:02, 34.73it/s]Loading weights:  77%|███████▋  | 260/339 [00:09<00:02, 30.33it/s]Loading weights:  79%|███████▉  | 268/339 [00:09<00:02, 35.22it/s]Loading weights:  80%|████████  | 272/339 [00:10<00:02, 30.66it/s]Loading weights:  83%|████████▎ | 280/339 [00:10<00:01, 35.95it/s]Loading weights:  84%|████████▍ | 284/339 [00:10<00:01, 30.88it/s]Loading weights:  86%|████████▌ | 290/339 [00:10<00:01, 36.39it/s]Loading weights:  87%|████████▋ | 295/339 [00:10<00:01, 27.91it/s]Loading weights:  90%|████████▉ | 304/339 [00:11<00:01, 34.49it/s]Loading weights:  91%|█████████ | 308/339 [00:11<00:01, 30.35it/s]Loading weights:  92%|█████████▏| 312/339 [00:11<00:00, 31.57it/s]Loading weights:  93%|█████████▎| 316/339 [00:11<00:00, 32.95it/s]Loading weights:  94%|█████████▍| 320/339 [00:11<00:00, 27.88it/s]Loading weights:  96%|█████████▌| 326/339 [00:11<00:00, 34.18it/s]Loading weights:  97%|█████████▋| 330/339 [00:12<00:00, 24.08it/s]Loading weights: 100%|██████████| 339/339 [00:12<00:00, 27.89it/s]
+qwen7b syn_test_id            conkeep_base_s0        r=0.20 acc=0.823
+qwen7b syn_test_id            conkeep_full_s0        r=0.20 acc=0.820
+qwen7b syn_test_id            full                   r=1.00 acc=0.820
+qwen7b syn_test_id            llmlingua2_ft_s0       r=0.20 acc=0.798
+qwen7b syn_test_ood           conkeep_base_s0        r=0.20 acc=0.795
+qwen7b syn_test_ood           conkeep_full_s0        r=0.20 acc=0.788
+qwen7b syn_test_ood           full                   r=1.00 acc=0.778
+qwen7b syn_test_ood           llmlingua2_ft_s0       r=0.20 acc=0.740
+qwen7b squad_test_constraint  conkeep_base_s0        r=0.20 acc=0.712
+qwen7b squad_test_constraint  conkeep_full_s0        r=0.20 acc=0.717
+qwen7b squad_test_constraint  full                   r=1.00 acc=0.865
+qwen7b squad_test_constraint  llmlingua2_ft_s0       r=0.20 acc=0.342
+qwen7b condaqa_test           conkeep_base_s0        r=0.20 acc=0.738
+qwen7b condaqa_test           conkeep_full_s0        r=0.20 acc=0.733
+qwen7b condaqa_test           full                   r=1.00 acc=0.809
+qwen7b condaqa_test           llmlingua2_ft_s0       r=0.20 acc=0.665
+KAYA_V2_DONE Thu Dec  3 14:44:32 AWST 2026
