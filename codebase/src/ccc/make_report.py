@@ -63,17 +63,21 @@ def pair_acc(raw):
 
 
 def paired_bootstrap(raw, a, b, metric, ratio, sets, n_boot=2000, seed=0):
-    """Mean difference (a - b) over matched (set, seed, example) pairs with a 95% bootstrap CI."""
+    """Mean difference (a - b) over matched (set, seed, example) pairs, with a 95% CI from a cluster bootstrap
+    that resamples questions (all seeds of a question move together, since they share the same text)."""
     d = raw[(raw["ratio"] == ratio) & raw["set"].isin(sets)]
     x = d[d["family"] == a].set_index(["set", "seed", "id"])[metric]
     y = d[d["family"] == b].set_index(["set", "seed", "id"])[metric]
     j = pd.concat([x, y], axis=1, join="inner").dropna()
     if j.empty:
         return None
-    diff = (j.iloc[:, 0] - j.iloc[:, 1]).to_numpy()
+    diff = (j.iloc[:, 0] - j.iloc[:, 1]).rename("d").reset_index()
+    cl = diff.groupby(["set", "id"])["d"].agg(["sum", "count"]).to_numpy()
     rng = np.random.default_rng(seed)
-    bs = rng.choice(diff, (n_boot, len(diff))).mean(1)
-    return dict(diff=diff.mean(), lo=np.percentile(bs, 2.5), hi=np.percentile(bs, 97.5), n=len(diff))
+    idx = rng.integers(0, len(cl), (n_boot, len(cl)))
+    bs = cl[idx, 0].sum(1) / cl[idx, 1].sum(1)
+    return dict(diff=diff["d"].mean(), lo=np.percentile(bs, 2.5), hi=np.percentile(bs, 97.5), n=len(diff),
+                clusters=len(cl))
 
 
 def significance(res):
@@ -293,9 +297,10 @@ def crr_lam_figure(df, res, path, tset="squad_test_constraint"):
     for s, lab in SETS:
         for span, ls in ((True, "-"), (False, ":")):
             sub = lam[(lam["set"] == s) & (lam["span"] == span)].sort_values("lam")
+            if sub.empty:
+                continue
             b.plot(sub["lam"], sub["crr"] * 100, ls=ls, marker="o", ms=2.5, color=SET_COLORS[s], lw=1.0,
                    label=f"{lab}" if span else None)
-    b.plot([], [], ls=":", color="black", lw=1.0, label="no span dec.")
     b.set_xscale("log")
     b.set_xticks([1, 2, 3, 5, 10])
     b.set_xticklabels(["1", "2", "3", "5", "10"])
@@ -304,10 +309,20 @@ def crr_lam_figure(df, res, path, tset="squad_test_constraint"):
     for ax in (a, b):
         ax.tick_params(labelsize=6)
         ax.grid(alpha=0.3, lw=0.5)
-    b.legend(fontsize=5, frameon=False, loc="center right", bbox_to_anchor=(1.0, 0.6))
+    # label the line groups directly (a legend box would cover the lines); key only the line style
+    b.set_ylim(28, 104)
+    present = set(lam["set"])
+    for s, lab, x, y in (("syn_test_id", "Syn-ID", 1.0, 86), ("syn_test_ood", "Syn-OOD", 2.3, 86),
+                         ("squad_test_constraint", "SQuAD-C", 1.0, 69)):
+        if s in present:
+            b.text(x, y, lab, color=SET_COLORS[s], fontsize=5.5)
+    from matplotlib.lines import Line2D
+    b.legend([Line2D([], [], color="black", lw=1.0), Line2D([], [], color="black", lw=1.0, ls=":")],
+             ["span dec.", "no span dec."], fontsize=5, frameon=False, loc="lower right", handlelength=1.8,
+             labelspacing=0.2, borderaxespad=0.2)
     h, l = a.get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, fontsize=5.5, frameon=False, bbox_to_anchor=(0.5, -0.2))
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.tight_layout(rect=(0, 0.2, 1, 1))
+    fig.legend(h, l, loc="upper center", ncol=3, fontsize=5.5, frameon=False, bbox_to_anchor=(0.5, 0.2))
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
 

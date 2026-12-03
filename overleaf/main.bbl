@@ -1,0 +1,176 @@
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Cheng et~al.(2024)Cheng, Wang, Zhang, Ge, Chen, Wei, Zhang, and
+  Zhao}]{cheng2024xrag}
+Cheng, X.; Wang, X.; Zhang, X.; Ge, T.; Chen, S.-Q.; Wei, F.; Zhang, H.; and
+  Zhao, D. 2024.
+\newblock {xRAG}: Extreme Context Compression for Retrieval-augmented
+  Generation with One Token.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37.
+
+\bibitem[{Chevalier et~al.(2023)Chevalier, Wettig, Ajith, and
+  Chen}]{chevalier2023autocompressors}
+Chevalier, A.; Wettig, A.; Ajith, A.; and Chen, D. 2023.
+\newblock Adapting Language Models to Compress Contexts.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}, 3829--3846.
+
+\bibitem[{Clark et~al.(2020)Clark, Luong, Le, and Manning}]{clark2020electra}
+Clark, K.; Luong, M.-T.; Le, Q.~V.; and Manning, C.~D. 2020.
+\newblock {ELECTRA}: Pre-training Text Encoders as Discriminators Rather Than
+  Generators.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Dettmers et~al.(2023)Dettmers, Pagnoni, Holtzman, and
+  Zettlemoyer}]{dettmers2023qlora}
+Dettmers, T.; Pagnoni, A.; Holtzman, A.; and Zettlemoyer, L. 2023.
+\newblock {QLoRA}: Efficient Finetuning of Quantized {LLMs}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36.
+
+\bibitem[{Ge et~al.(2024)Ge, Hu, Wang, Wang, Chen, and Wei}]{ge2024icae}
+Ge, T.; Hu, J.; Wang, L.; Wang, X.; Chen, S.-Q.; and Wei, F. 2024.
+\newblock In-context Autoencoder for Context Compression in a Large Language
+  Model.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Hossain et~al.(2020)Hossain, Kovatchev, Dutta, Kao, Wei, and
+  Blanco}]{hossain2020negation}
+Hossain, M.~M.; Kovatchev, V.; Dutta, P.; Kao, T.; Wei, E.; and Blanco, E.
+  2020.
+\newblock An Analysis of Natural Language Inference Benchmarks through the Lens
+  of Negation.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}, 9106--9118.
+
+\bibitem[{Jiang et~al.(2023)Jiang, Wu, Lin, Yang, and Qiu}]{jiang2023llmlingua}
+Jiang, H.; Wu, Q.; Lin, C.-Y.; Yang, Y.; and Qiu, L. 2023.
+\newblock {LLMLingua}: Compressing Prompts for Accelerated Inference of Large
+  Language Models.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}, 13358--13376.
+
+\bibitem[{Jiang et~al.(2024)Jiang, Wu, Luo, Li, Lin, Yang, and
+  Qiu}]{jiang2024longllmlingua}
+Jiang, H.; Wu, Q.; Luo, X.; Li, D.; Lin, C.-Y.; Yang, Y.; and Qiu, L. 2024.
+\newblock {LongLLMLingua}: Accelerating and Enhancing {LLMs} in Long Context
+  Scenarios via Prompt Compression.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics}, 1658--1677.
+
+\bibitem[{Kassner and Sch{\"u}tze(2020)}]{kassner2020negated}
+Kassner, N.; and Sch{\"u}tze, H. 2020.
+\newblock Negated and Misprimed Probes for Pretrained Language Models: Birds
+  Can Talk, But Cannot Fly.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}, 7811--7818.
+
+\bibitem[{Lewis et~al.(2020)Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal,
+  K{\"u}ttler, Lewis, Yih, Rockt{\"a}schel, Riedel, and Kiela}]{lewis2020rag}
+Lewis, P.; Perez, E.; Piktus, A.; Petroni, F.; Karpukhin, V.; Goyal, N.;
+  K{\"u}ttler, H.; Lewis, M.; Yih, W.-t.; Rockt{\"a}schel, T.; Riedel, S.; and
+  Kiela, D. 2020.
+\newblock Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, 9459--9474.
+
+\bibitem[{Li et~al.(2023)Li, Dong, Guerin, and Lin}]{li2023selective}
+Li, Y.; Dong, B.; Guerin, F.; and Lin, C. 2023.
+\newblock Compressing Context to Enhance Inference Efficiency of Large Language
+  Models.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}, 6342--6353.
+
+\bibitem[{Li et~al.(2024)Li, Liu, Su, and Collier}]{li2024promptsurvey}
+Li, Z.; Liu, Y.; Su, Y.; and Collier, N. 2024.
+\newblock Prompt Compression for Large Language Models: A Survey.
+\newblock \emph{arXiv preprint arXiv:2410.12388}.
+
+\bibitem[{Mu, Li, and Goodman(2023)}]{mu2023gist}
+Mu, J.; Li, X.~L.; and Goodman, N. 2023.
+\newblock Learning to Compress Prompts with Gist Tokens.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36.
+
+\bibitem[{Pan et~al.(2024)Pan, Wu, Jiang, Xia, Luo, Zhang, Lin, R{\"u}hle,
+  Yang, Lin, Zhao, Qiu, and Zhang}]{pan2024llmlingua2}
+Pan, Z.; Wu, Q.; Jiang, H.; Xia, M.; Luo, X.; Zhang, J.; Lin, Q.; R{\"u}hle,
+  V.; Yang, Y.; Lin, C.-Y.; Zhao, H.~V.; Qiu, L.; and Zhang, D. 2024.
+\newblock {LLMLingua-2}: Data Distillation for Efficient and Faithful
+  Task-Agnostic Prompt Compression.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}, 963--981.
+
+\bibitem[{{Qwen Team}(2024)}]{qwen2025qwen25}
+{Qwen Team}. 2024.
+\newblock Qwen2.5 Technical Report.
+\newblock \emph{arXiv preprint arXiv:2412.15115}.
+
+\bibitem[{Radford et~al.(2019)Radford, Wu, Child, Luan, Amodei, and
+  Sutskever}]{radford2019gpt2}
+Radford, A.; Wu, J.; Child, R.; Luan, D.; Amodei, D.; and Sutskever, I. 2019.
+\newblock Language Models are Unsupervised Multitask Learners.
+\newblock \emph{OpenAI Blog}.
+
+\bibitem[{Rajpurkar et~al.(2016)Rajpurkar, Zhang, Lopyrev, and
+  Liang}]{rajpurkar2016squad}
+Rajpurkar, P.; Zhang, J.; Lopyrev, K.; and Liang, P. 2016.
+\newblock {SQuAD}: 100,000+ Questions for Machine Comprehension of Text.
+\newblock In \emph{Proceedings of the 2016 Conference on Empirical Methods in
+  Natural Language Processing}, 2383--2392.
+
+\bibitem[{Ravichander, Gardner, and
+  Marasovi{\'c}(2022)}]{ravichander2022condaqa}
+Ravichander, A.; Gardner, M.; and Marasovi{\'c}, A. 2022.
+\newblock {CONDAQA}: A Contrastive Reading Comprehension Dataset for Reasoning
+  about Negation.
+\newblock In \emph{Proceedings of the 2022 Conference on Empirical Methods in
+  Natural Language Processing}, 8729--8755.
+
+\bibitem[{Robertson and Zaragoza(2009)}]{robertson2009bm25}
+Robertson, S.; and Zaragoza, H. 2009.
+\newblock The Probabilistic Relevance Framework: {BM25} and Beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}, 3(4):
+  333--389.
+
+\bibitem[{Samsi et~al.(2023)Samsi, Zhao, McDonald, Li, Michaleas, Jones,
+  Bergeron, Kepner, Tiwari, and Gadepally}]{samsi2023words}
+Samsi, S.; Zhao, D.; McDonald, J.; Li, B.; Michaleas, A.; Jones, M.; Bergeron,
+  W.; Kepner, J.; Tiwari, D.; and Gadepally, V. 2023.
+\newblock From Words to Watts: Benchmarking the Energy Costs of Large Language
+  Model Inference.
+\newblock In \emph{2023 IEEE High Performance Extreme Computing Conference
+  (HPEC)}, 1--9.
+
+\bibitem[{Strubell, Ganesh, and McCallum(2019)}]{strubell2019energy}
+Strubell, E.; Ganesh, A.; and McCallum, A. 2019.
+\newblock Energy and Policy Considerations for Deep Learning in {NLP}.
+\newblock In \emph{Proceedings of the 57th Annual Meeting of the Association
+  for Computational Linguistics}, 3645--3650.
+
+\bibitem[{Truong et~al.(2023)Truong, Baldwin, Verspoor, and
+  Cohn}]{truong2023negation}
+Truong, T.~H.; Baldwin, T.; Verspoor, K.; and Cohn, T. 2023.
+\newblock Language Models Are Not Naysayers: An Analysis of Language Models on
+  Negation Benchmarks.
+\newblock In \emph{Proceedings of the 12th Joint Conference on Lexical and
+  Computational Semantics (*SEM 2023)}, 101--114.
+
+\bibitem[{Xu, Shi, and Choi(2024)}]{xu2024recomp}
+Xu, F.; Shi, W.; and Choi, E. 2024.
+\newblock {RECOMP}: Improving Retrieval-Augmented {LMs} with Context
+  Compression and Selective Augmentation.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Yoon et~al.(2024)Yoon, Lee, Hwang, Jeong, and Kang}]{yoon2024compact}
+Yoon, C.; Lee, T.; Hwang, H.; Jeong, M.; and Kang, J. 2024.
+\newblock {CompAct}: Compressing Retrieved Documents Actively for Question
+  Answering.
+\newblock In \emph{Proceedings of the 2024 Conference on Empirical Methods in
+  Natural Language Processing}, 21424--21439.
+
+\end{thebibliography}
