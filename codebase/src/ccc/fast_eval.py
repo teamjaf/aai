@@ -18,11 +18,11 @@ import time
 
 import torch
 
-from .compressors import (BM25Sentences, ConKeepCompressor, LLMLingua2, RandomDrop, SelectiveContext, Truncate,
-                          apply_mask, budget, span_protected_mask, topk_mask)
+from .compressors import (BM25Sentences, BM25Tags, ConKeepCompressor, LLMLingua2, LongLLMLingua, RandomDrop,
+                          SelectiveContext, Truncate, apply_mask, budget, span_protected_mask, topk_mask)
 from .evaluate import ABL_RATIOS, RATIOS, TEST_SETS, crr, gold_recall, mean
 from .model import word_probs
-from .reader import EnergyMeter, Reader, score
+from .reader import EnergyMeter, Reader, idle_power, score
 from .tagger import tag_words
 from .train import read_jsonl
 
@@ -37,15 +37,19 @@ def configs(ckpt, seeds):
     """(method name, scorer key, span_protect, ratios) exactly as in evaluate.py."""
     out = [("truncate", "truncate", False, RATIOS), ("random", "random", False, RATIOS),
            ("bm25", "bm25", False, RATIOS), ("selective_context", "selective_context", False, RATIOS),
-           ("llmlingua2", "llmlingua2", False, RATIOS)]
+           ("llmlingua2", "llmlingua2", False, RATIOS), ("bm25_tags", "bm25_tags", False, RATIOS),
+           ("longllmlingua", "longllmlingua", False, RATIOS)]
     for s in seeds:
         c = lambda v: os.path.join(ckpt, f"conkeep_{v}_s{s}")
         out += [(f"conkeep_base_s{s}", c("base"), False, RATIOS), (f"conkeep_full_s{s}", c("full"), True, RATIOS)]
         if os.path.exists(c("ll2")):
             out.append((f"llmlingua2_ft_s{s}", c("ll2"), False, RATIOS))
+        if os.path.exists(c("ll2q")):
+            out.append((f"llmlingua2_q_s{s}", c("ll2q"), False, RATIOS))
         out += [(f"abl_base+span_s{s}", c("base"), True, ABL_RATIOS), (f"abl_full-span_s{s}", c("full"), False, ABL_RATIOS),
                 (f"abl_noemb_s{s}", c("noemb"), True, ABL_RATIOS), (f"abl_noweight_s{s}", c("noweight"), True, ABL_RATIOS)]
-    return out
+    # a checkpoint path that does not exist (e.g. ablations not trained on this machine) is skipped
+    return [x for x in out if not (os.sep in x[1] and not os.path.isdir(x[1]))]
 
 
 def scorer_fn(key, dev):
@@ -56,6 +60,9 @@ def scorer_fn(key, dev):
     if key == "llmlingua2":
         ll = LLMLingua2(dev)
         return lambda q, w: ll.scores(w)
+    if key == "longllmlingua":
+        lo = LongLLMLingua(dev)
+        return lambda q, w: lo.scores(q, w)
     if os.path.isdir(key):
         ck = ConKeepCompressor(key, dev)
         return lambda q, w: word_probs(ck.m, ck.tok, q, w, dev)
@@ -66,21 +73,28 @@ def compress(args):
     cfgs = configs(args.ckpt, args.seeds.split(","))
     for tset in args.sets.split(","):
         out_p = os.path.join(args.out, f"ctx_{tset}.jsonl")
+        todo_cfgs, append = cfgs, False
         if os.path.exists(out_p):
-            print(f"skip compress {tset}", flush=True)
-            continue
+            # append mode: compute only methods that are not in the file yet; existing rows are never rewritten
+            have = {r["method"] for r in read_jsonl(out_p)}
+            todo_cfgs, append = [c for c in cfgs if c[0] not in have], True
+            if not todo_cfgs:
+                print(f"skip compress {tset}", flush=True)
+                continue
+            print(f"append to {tset}: {[c[0] for c in todo_cfgs]}", flush=True)
         data = load_set(args.data, tset, args.n)
         spans = [tag_words(ex["words"])[1] for ex in data]
-        rows = [dict(method="full", ratio=1.0, id=ex["id"], ctx=" ".join(ex["words"]), crr=crr(ex, [True] * len(ex["words"])),
-                     rec=1.0, kept=1.0) for ex in data]
+        rows = [] if append else [dict(method="full", ratio=1.0, id=ex["id"], ctx=" ".join(ex["words"]),
+                                       crr=crr(ex, [True] * len(ex["words"])), rec=1.0, kept=1.0) for ex in data]
         cost = {("full", 1.0): (0.0, 0.0)}
         by_key = {}
-        for name, key, span, ratios in cfgs:
+        for name, key, span, ratios in todo_cfgs:
             by_key.setdefault(key, []).append((name, span, ratios))
         for key, uses in by_key.items():
             fn = scorer_fn(key, "cuda")
             if fn is None:  # truncate / random / bm25: mask directly
-                comp = {"truncate": Truncate(), "random": RandomDrop(0), "bm25": BM25Sentences()}[key]
+                comp = {"truncate": Truncate(), "random": RandomDrop(0), "bm25": BM25Sentences(),
+                        "bm25_tags": BM25Tags()}[key]
                 for name, _, ratios in uses:
                     for r in ratios:
                         t0 = time.perf_counter()
@@ -105,7 +119,9 @@ def compress(args):
             print(f"compress {tset:22s} {os.path.basename(key):22s} {score_ms:.1f}ms/ex", flush=True)
         for r in rows:
             r["comp_ms"], r["comp_J"] = cost[(r["method"], r["ratio"])]
+        old = open(out_p, encoding="utf-8").read() if append else ""
         with open(out_p + ".tmp", "w", encoding="utf-8") as f:
+            f.write(old)
             for r in rows:
                 f.write(json.dumps(r) + "\n")
         os.replace(out_p + ".tmp", out_p)
@@ -231,9 +247,97 @@ def eff(args):
     write_summary(os.path.join(args.out, "efficiency.csv"), out)
 
 
+def eff2(args):
+    """Energy study at one keep ratio over several test sets (same population as the accuracy numbers).
+
+    Per method: compressor time/energy on the GPU and single-query time on the CPU; reader time, energy and
+    peak memory at batch 32 in data order, batch 32 sorted by prompt length (less padding), and batch 1;
+    a prefill-only pass at batch 1 (prefill vs. decode split). Energy is reported in total and above the
+    GPU's idle power, measured once before the runs."""
+    sets, r = args.eff_sets.split(","), args.eff_ratio
+    data = [ex for s in sets for ex in load_set(args.data, s, args.eff_n)]
+    ck = lambda v: os.path.join(args.ckpt, f"conkeep_{v}_s0")
+    methods = [("full", None, False), ("truncate", Truncate(), False), ("random", RandomDrop(0), False),
+               ("bm25", BM25Sentences(), False), ("bm25_tags", BM25Tags(), False),
+               ("selective_context", "selective_context", False), ("llmlingua2", "llmlingua2", False),
+               ("longllmlingua", "longllmlingua", False), ("llmlingua2_ft_s0", ck("ll2"), False),
+               ("llmlingua2_q_s0", ck("ll2q"), False), ("conkeep_base_s0", ck("base"), False),
+               ("conkeep_full_s0", ck("full"), True)]
+    methods = [m for m in methods if not (isinstance(m[1], str) and os.sep in m[1] and not os.path.isdir(m[1]))]
+
+    def build(spec, span, dev):
+        if not isinstance(spec, str):
+            return spec
+        if os.path.isdir(spec):
+            return ConKeepCompressor(spec, dev, span_protect=span)
+        return {"selective_context": SelectiveContext, "llmlingua2": LLMLingua2, "longllmlingua": LongLLMLingua}[spec](dev)
+
+    p_idle = idle_power(15)
+    print(f"idle power {p_idle:.1f} W", flush=True)
+    reader = Reader(args.reader, "cuda")
+    qs = [ex["question"] for ex in data]
+    n = len(data)
+    out_p = os.path.join(args.out, args.eff_out)
+    rows = []
+    cpu_idx = list(range(0, n, max(1, n // 100)))[:100]
+    for name, spec, span in methods:
+        row = dict(sets="+".join(sets), method=name, ratio=1.0 if spec is None else r, n=n, idle_W=p_idle)
+        if spec is None:
+            masks = [[True] * len(ex["words"]) for ex in data]
+            row.update(comp_ms=0.0, comp_J=0.0, comp_Jdyn=0.0, comp_cpu_ms=0.0)
+        else:
+            comp = build(spec, span, "cuda")
+            for ex in data[:8]:  # warm-up
+                comp(ex["question"], ex["words"], r)
+            with EnergyMeter() as em:
+                masks = [comp(ex["question"], ex["words"], r) for ex in data]
+            row.update(comp_ms=em.seconds / n * 1000, comp_J=em.joules / n,
+                       comp_Jdyn=(em.joules - p_idle * em.seconds) / n)
+            del comp
+            torch.cuda.empty_cache()
+            row["comp_cpu_ms"] = float("nan")
+            if isinstance(spec, str):  # learned compressors: single-query latency on the CPU
+                torch.set_num_threads(args.cpu_threads)
+                comp = build(spec, span, "cpu")
+                for i in cpu_idx[:3]:
+                    comp(data[i]["question"], data[i]["words"], r)
+                t0 = time.perf_counter()
+                for i in cpu_idx:
+                    comp(data[i]["question"], data[i]["words"], r)
+                row["comp_cpu_ms"] = (time.perf_counter() - t0) / len(cpu_idx) * 1000
+                del comp
+        ctxs = [apply_mask(ex["words"], m) for ex, m in zip(data, masks)]
+        lens = [len(reader.tok(reader.prompt(c, q))["input_ids"]) for c, q in zip(ctxs, qs)]
+        row["prompt_tokens"] = mean(lens)
+        for mode, bs, order in (("bs32", 32, list(range(n))),
+                                ("bs32sorted", 32, sorted(range(n), key=lambda i: lens[i])),
+                                ("bs1", 1, list(range(n)))):
+            reader.answer([ctxs[i] for i in order[:2 * bs]], [qs[i] for i in order[:2 * bs]], bs=bs)  # warm-up
+            torch.cuda.reset_peak_memory_stats()
+            with EnergyMeter() as em:
+                reader.answer([ctxs[i] for i in order], [qs[i] for i in order], bs=bs)
+            row.update({f"read_ms_{mode}": em.seconds / n * 1000, f"read_J_{mode}": em.joules / n,
+                        f"read_Jdyn_{mode}": (em.joules - p_idle * em.seconds) / n,
+                        f"peak_GB_{mode}": torch.cuda.max_memory_allocated() / 1e9})
+            torch.cuda.empty_cache()
+        with torch.no_grad(), EnergyMeter() as em:  # prefill only (one forward pass over the prompt), batch 1
+            for c, q in zip(ctxs, qs):
+                reader.m(**reader.tok([reader.prompt(c, q)], return_tensors="pt").to("cuda"))
+        row.update(prefill_ms_bs1=em.seconds / n * 1000, prefill_J_bs1=em.joules / n)
+        rows.append(row)
+        write_summary(out_p, rows)
+        print(f"eff2 {name:20s} tok={row['prompt_tokens']:.0f} comp={row['comp_ms']:.1f}ms/{row['comp_J']:.3f}J "
+              f"cpu={row['comp_cpu_ms']:.1f}ms | J/q bs32={row['read_J_bs32']:.2f} sorted={row['read_J_bs32sorted']:.2f} "
+              f"bs1={row['read_J_bs1']:.2f} prefill={row['prefill_J_bs1']:.2f}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--phase", choices=["compress", "read", "eff"], required=True)
+    ap.add_argument("--phase", choices=["compress", "read", "eff", "eff2"], required=True)
+    ap.add_argument("--eff_sets", default=",".join(TEST_SETS))
+    ap.add_argument("--eff_ratio", type=float, default=0.2)
+    ap.add_argument("--eff_out", default="efficiency_v100.csv")
+    ap.add_argument("--cpu_threads", type=int, default=8)
     ap.add_argument("--data", default="../data")
     ap.add_argument("--ckpt", default="../checkpoints")
     ap.add_argument("--out", default="../results")
@@ -245,7 +349,8 @@ def main():
     ap.add_argument("--eff_set", default="squad_test_constraint")
     ap.add_argument("--eff_n", type=int, default=300)
     args = ap.parse_args()
-    {"compress": compress, "read": read, "eff": eff}[args.phase](args)
+    os.makedirs(args.out, exist_ok=True)
+    {"compress": compress, "read": read, "eff": eff, "eff2": eff2}[args.phase](args)
 
 
 if __name__ == "__main__":

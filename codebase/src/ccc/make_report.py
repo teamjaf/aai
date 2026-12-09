@@ -18,17 +18,23 @@ SETS = [("syn_test_id", "Syn-ID"), ("syn_test_ood", "Syn-OOD"), ("squad_test_con
         ("condaqa_test", "CondaQA")]
 SYN = ["syn_test_id", "syn_test_ood"]
 MAIN = [("truncate", "Truncation"), ("random", "Random drop"), ("bm25", "BM25 sentences"),
+        ("bm25_tags", "BM25 + constraint spans"),
         ("selective_context", "Selective Context"), ("llmlingua2", "LLMLingua-2 (public)"),
-        ("llmlingua2_ft", "LLMLingua-2 (retrained)"),
+        ("longllmlingua", "LongLLMLingua (0.5B LM)"),
+        ("llmlingua2_ft", "LLMLingua-2 (retrained)"), ("llmlingua2_q", "LLMLingua-2 (retrained, + question)"),
         ("conkeep_base", "ConKeep-base (14M)"), ("conkeep_full", "ConKeep (14M, ours)")]
 # CVD-validated categorical palette (8 slots); markers give a second encoding
 COLORS = {"conkeep_full": "#2a78d6", "conkeep_base": "#eb6834", "llmlingua2": "#1baf7a", "llmlingua2_ft": "#e34948",
-          "selective_context": "#eda100", "bm25": "#e87ba4", "truncate": "#008300", "random": "#6250d6"}
+          "selective_context": "#eda100", "bm25": "#e87ba4", "truncate": "#008300", "random": "#6250d6",
+          # variants share their family's colour and are told apart by a dashed line and their own marker
+          "llmlingua2_q": "#e34948", "longllmlingua": "#1baf7a", "bm25_tags": "#e87ba4"}
+DASHED = {"llmlingua2_q", "longllmlingua", "bm25_tags"}
 MARKERS = {"conkeep_full": "o", "conkeep_base": "s", "llmlingua2": "^", "llmlingua2_ft": "P", "selective_context": "v",
-           "bm25": "D", "truncate": "<", "random": "x"}
+           "bm25": "D", "truncate": "<", "random": "x", "llmlingua2_q": "X", "longllmlingua": ">", "bm25_tags": "d"}
 SET_COLORS = {"syn_test_id": "#008300", "syn_test_ood": "#6250d6", "squad_test_constraint": "#e34948",
               "condaqa_test": "#eda100"}
-READERS = [("", "Qwen2.5-1.5B"), ("reader_qwen3b", "Qwen2.5-3B (4-bit)"), ("reader_qwen7b", "Qwen2.5-7B (4-bit)")]
+READERS = [("", "Qwen2.5-1.5B"), ("reader_qwen3b", "Qwen2.5-3B (4-bit)"), ("reader_qwen7b", "Qwen2.5-7B (4-bit)"),
+           ("reader_phi35", "Phi-3.5-mini (3.8B)")]
 
 
 def load(res):
@@ -88,7 +94,7 @@ def significance(res):
         if raw.empty:
             continue
         pa = pair_acc(raw).rename(columns={"pair": "id"})
-        for b in ("conkeep_base", "llmlingua2_ft"):
+        for b in ("conkeep_base", "llmlingua2_ft", "llmlingua2_q", "longllmlingua", "bm25_tags"):
             for r in (0.1, 0.2):
                 for scope, sets in [("all", [s for s, _ in SETS])] + [(s, [s]) for s, _ in SETS]:
                     for metric, src in (("acc", raw), ("crr", raw)):
@@ -149,7 +155,7 @@ def main_table(df, ratios=(0.1, 0.2, 0.33)):
         lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}}",
               r"\caption{Downstream accuracy of a Qwen2.5-1.5B-Instruct reader on compressed contexts at different "
-              r"keep ratios $r$ (fraction of context words kept). ConKeep rows: mean$\pm$std over 3 training seeds. "
+              r"keep ratios $r$ (fraction of context words kept). Rows with $\pm$: mean$\pm$std over 3 training seeds (LLMLingua-2 retrained without the question: seed 0). "
               r"CRR: constraint retention rate (share of answer-relevant constraint words kept; for CondaQA, share of "
               r"annotated negation cues kept), averaged over the four test sets at $r{=}0.2$. Best compressed result "
               r"per column in bold.}",
@@ -183,8 +189,83 @@ def ablation_table(df, ratios=(0.1, 0.2)):
     return "\n".join(lines)
 
 
-PARAMS = {"truncate": "0", "random": "0", "bm25": "0", "selective_context": "124M", "llmlingua2": "177M",
-          "llmlingua2_ft": "177M", "conkeep_base": "14M", "conkeep_full": "14M"}
+PARAMS = {"truncate": "0", "random": "0", "bm25": "0", "bm25_tags": "0", "selective_context": "124M",
+          "llmlingua2": "177M", "longllmlingua": "494M", "llmlingua2_ft": "177M", "llmlingua2_q": "177M",
+          "conkeep_base": "14M", "conkeep_full": "14M"}
+
+
+def _fam(m):
+    return re.sub(r"_s\d+$", "", m)
+
+
+def efficiency_v100_table(res, df, r=0.2):
+    """Energy study on the V100 over the four test sets (same population as the accuracy numbers)."""
+    c = pd.read_csv(os.path.join(res, "efficiency_v100.csv"))
+    c["family"] = c["method"].map(_fam)
+    acc = df[df["ratio"].isin([r, 1.0])].groupby("family")["acc"].mean()
+    lines = [r"\begin{table*}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{4pt}",
+             r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{lrrrrrrrrr}", r"\toprule",
+             r" & & & \multicolumn{2}{c}{Compressor (ms/q)} & \multicolumn{4}{c}{GPU energy per query (J): compression + reading} & \\",
+             r"\cmidrule(lr){4-5}\cmidrule(lr){6-9}",
+             r"Method & Params & Tok. & GPU & CPU & batch 32 & sorted 32 & batch 1 & batch 1, above idle & Acc. (\%) \\",
+             r"\midrule"]
+    names = dict(MAIN, full="Full context")
+    for _, row in c.iterrows():
+        f = row["family"]
+        e = {m: row["comp_J"] + row[f"read_J_{m}"] for m in ("bs32", "bs32sorted", "bs1")}
+        edyn = row["comp_Jdyn"] + row["read_Jdyn_bs1"]
+        cpu = "--" if not np.isfinite(row["comp_cpu_ms"]) or row["comp_cpu_ms"] == 0 else f"{row['comp_cpu_ms']:.0f}"
+        gpu = "--" if row["comp_ms"] == 0 else f"{row['comp_ms']:.1f}"
+        lines.append(f"{names.get(f, f)} & {PARAMS.get(f, '--')} & {row['prompt_tokens']:.0f} & {gpu} & {cpu} & "
+                     f"{e['bs32']:.2f} & {e['bs32sorted']:.2f} & {e['bs1']:.2f} & {edyn:.2f} & "
+                     f"{100 * acc.get(f, float('nan')):.1f} \\\\")
+    idle = c["idle_W"].iloc[0]
+    lines += [r"\bottomrule", r"\end{tabular}}",
+              rf"\caption{{Cost per query at $r{{=}}{r:g}$ on one NVIDIA V100 (16\,GB), 600 questions (150 from each "
+              r"test set), Qwen2.5-1.5B reader in half precision, up to 16 new tokens. Tok.: reader prompt tokens. "
+              r"Compressor latency is per query (one query at a time) on the GPU and on 8 CPU cores. Energy is GPU "
+              r"board energy from NVML for compression plus reading, with the queries in data order (batch 32), "
+              rf"sorted by prompt length (sorted 32) or one at a time (batch 1); the last energy column subtracts the "
+              rf"idle power of the GPU ({idle:.0f}\,W). Acc.: mean accuracy over the four test sets (as in Table~\ref{{tab:main}}); "
+              r"the cost runs use seed-0 models.}",
+              r"\label{tab:efficiency}", r"\end{table*}"]
+    return "\n".join(lines)
+
+
+def long_table(res_long, r_list=(0.1, 0.2)):
+    """Long-context SQuAD-C: accuracy, CRR and batch-1 energy (seed-0 models)."""
+    s = pd.read_csv(os.path.join(res_long, "summary.csv"))
+    s["family"] = s["method"].map(_fam)
+    s = s[s["method"].isin([m for m in s["method"] if not m.startswith("abl_")])]
+    acc = s.groupby(["family", "ratio"])["acc"].mean()
+    crr_ = s.groupby(["family", "ratio"])["crr"].mean()
+    ep = os.path.join(res_long, "..", "results", "efficiency_v100_long.csv")
+    en = {}
+    if os.path.exists(ep):
+        c = pd.read_csv(ep)
+        en = {_fam(m): (cj + rj, cj + rs) for m, cj, rj, rs in zip(c["method"], c["comp_J"], c["read_J_bs1"],
+                                                                 c["read_J_bs32sorted"])}
+    lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
+             r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{lccccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{Acc. (\%)} & CRR (\%) & \multicolumn{2}{c}{Energy (J/q)} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){5-6}",
+             r"Method & $r{=}0.1$ & $r{=}0.2$ & $r{=}0.2$ & batch 1 & sorted 32 \\", r"\midrule"]
+    def e(f, i):
+        return f"{en[f][i]:.2f}" if f in en else "--"
+    lines.append(f"Full context & \\multicolumn{{2}}{{c}}{{{100*acc.get(('full', 1.0), float('nan')):.1f}}} & 100.0 & "
+                 f"{e('full', 0)} & {e('full', 1)} \\\\")
+    for f, lab in MAIN:
+        if f in ("random", "truncate") or (f, 0.2) not in acc:
+            continue
+        cells = [f"{100*acc.get((f, rr), float('nan')):.1f}" for rr in r_list]
+        lines.append(f"{lab} & " + " & ".join(cells) + f" & {100*crr_.get((f, 0.2), float('nan')):.1f} & "
+                     f"{e(f, 0)} & {e(f, 1)} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}}",
+              r"\caption{SQuAD-C-Long: the 600 SQuAD-C questions with the gold paragraph placed among paragraphs "
+              r"from other articles (823 words on average). Qwen2.5-1.5B reader, seed-0 compressors, energy on the "
+              r"V100 at $r{=}0.2$ (300 questions).}",
+              r"\label{tab:long}", r"\end{table}"]
+    return "\n".join(lines)
 
 
 def load_cost(res, df):
@@ -234,7 +315,8 @@ def ratio_figure(df, path):
                 continue
             ys = [am[(s, fam, r)] * 100 for r in rs]
             ax.plot(rs, ys, marker=MARKERS[fam], ms=3.5, lw=1.8 if fam == "conkeep_full" else 1.0,
-                    color=COLORS[fam], label=name, zorder=3 if fam == "conkeep_full" else 2)
+                    ls="--" if fam in DASHED else "-", color=COLORS[fam], label=name,
+                    zorder=3 if fam == "conkeep_full" else 2)
         if (s, "full", 1.0) in am:
             ax.axhline(am[(s, "full", 1.0)] * 100, ls="--", lw=0.8, color="black", label="Full context")
         ax.set_title(lab, fontsize=9)
@@ -282,11 +364,17 @@ def kind_figure(df, path, r=0.2, tset="syn_test_ood"):
 def crr_lam_figure(df, res, path, tset="squad_test_constraint"):
     """(a) CRR vs keep ratio on real text; (b) CRR@r=0.1 vs constraint-loss weight lambda (seed 0)."""
     cm, _, _ = agg(df, "crr")
-    fig, (a, b) = plt.subplots(1, 2, figsize=(3.4, 1.9))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(3.4, 2.1))
+    show = {"bm25", "bm25_tags", "llmlingua2", "longllmlingua", "llmlingua2_ft", "llmlingua2_q", "conkeep_base",
+            "conkeep_full"}
     for fam, name in MAIN:
+        if fam not in show:
+            continue
         rs = sorted(r for (ss, f, r) in cm.index if ss == tset and f == fam)
+        if not rs:
+            continue
         a.plot(rs, [cm[(tset, fam, r)] * 100 for r in rs], marker=MARKERS[fam], ms=3, color=COLORS[fam],
-               lw=1.6 if fam == "conkeep_full" else 0.9, label=name)
+               ls="--" if fam in DASHED else "-", lw=1.6 if fam == "conkeep_full" else 0.9, label=name)
     a.set_title("(a) CRR on SQuAD-C", fontsize=7)
     a.set_xlabel("keep ratio $r$", fontsize=7)
     a.set_ylabel("CRR (%)", fontsize=7)
@@ -310,10 +398,10 @@ def crr_lam_figure(df, res, path, tset="squad_test_constraint"):
         ax.tick_params(labelsize=6)
         ax.grid(alpha=0.3, lw=0.5)
     # label the line groups directly (a legend box would cover the lines); key only the line style
-    b.set_ylim(28, 104)
+    b.set_ylim(12, 104)
     present = set(lam["set"])
-    for s, lab, x, y in (("syn_test_id", "Syn-ID", 1.0, 86), ("syn_test_ood", "Syn-OOD", 2.3, 86),
-                         ("squad_test_constraint", "SQuAD-C", 1.0, 69)):
+    for s, lab, x, y in (("syn_test_id", "Syn-ID", 1.0, 82), ("syn_test_ood", "Syn-OOD", 2.3, 82),
+                         ("squad_test_constraint", "SQuAD-C", 1.0, 70), ("condaqa_test", "CondaQA", 1.0, 24)):
         if s in present:
             b.text(x, y, lab, color=SET_COLORS[s], fontsize=5.5)
     from matplotlib.lines import Line2D
@@ -321,8 +409,33 @@ def crr_lam_figure(df, res, path, tset="squad_test_constraint"):
              ["span dec.", "no span dec."], fontsize=5, frameon=False, loc="lower right", handlelength=1.8,
              labelspacing=0.2, borderaxespad=0.2)
     h, l = a.get_legend_handles_labels()
-    fig.tight_layout(rect=(0, 0.2, 1, 1))
-    fig.legend(h, l, loc="upper center", ncol=3, fontsize=5.5, frameon=False, bbox_to_anchor=(0.5, 0.2))
+    fig.tight_layout(rect=(0, 0.25, 1, 1))
+    fig.legend(h, l, loc="upper center", ncol=2, fontsize=5.5, frameon=False, bbox_to_anchor=(0.5, 0.25),
+               handlelength=1.8, labelspacing=0.25, columnspacing=1.0)
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def energy_figure_v100(df, res, path, r=0.2, mode="bs1"):
+    """Mean accuracy over the four test sets vs. V100 energy per query (compression + reading, same 4-set mix)."""
+    am = df.groupby(["family", "ratio"])["acc"].mean()
+    c = pd.read_csv(os.path.join(res, "efficiency_v100.csv"))
+    c["family"] = c["method"].map(_fam)
+    en = {f: cj + rj for f, cj, rj in zip(c["family"], c["comp_J"], c[f"read_J_{mode}"])}
+    fig, ax = plt.subplots(figsize=(3.3, 2.0))
+    for fam, name in MAIN:
+        if fam in en and (fam, r) in am:
+            ax.scatter(en[fam], am[(fam, r)] * 100, marker=MARKERS[fam], s=28, color=COLORS[fam], zorder=3,
+                       edgecolors="white", linewidths=0.6, label=name)
+    ax.scatter(en["full"], am[("full", 1.0)] * 100, marker="*", s=60, color="black", zorder=3, label="Full context")
+    ax.set_xscale("log")
+    ax.set_xlabel("V100 energy per query, batch 1 (J, log scale)", fontsize=7)
+    ax.set_ylabel("mean accuracy (%)", fontsize=8)
+    ax.tick_params(labelsize=7)
+    ax.grid(alpha=0.3, lw=0.5)
+    h, l = ax.get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0.28, 1, 1))
+    fig.legend(h, l, loc="upper center", ncol=3, fontsize=5, frameon=False, bbox_to_anchor=(0.5, 0.28))
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
 
@@ -357,7 +470,7 @@ def pair_table(raw, ratios=(0.1, 0.2)):
         per.groupby(level=[0, 1, 3]).count()
     syn = [(s, lab) for s, lab in SETS if s in SYN]
     lines = [r"\begin{table}[t]", r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{2pt}",
-             r"\begin{tabular}{l" + "c" * (len(syn) * len(ratios)) + "}", r"\toprule",
+             r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{l" + "c" * (len(syn) * len(ratios)) + "}", r"\toprule",
              " & " + " & ".join(f"\\multicolumn{{{len(ratios)}}}{{c}}{{{lab}}}" for _, lab in syn) + r" \\",
              "".join(f"\\cmidrule(lr){{{2+i*len(ratios)}-{1+(i+1)*len(ratios)}}}" for i in range(len(syn))),
              "$r$ & " + " & ".join(f"{r:g}" for _ in syn for r in ratios) + r" \\", r"\midrule"]
@@ -373,7 +486,7 @@ def pair_table(raw, ratios=(0.1, 0.2)):
                 k = (s, fam, r)
                 cells.append(fmt(m[k], sd[k], n[k]) if k in m else "--")
         lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}",
+    lines += [r"\bottomrule", r"\end{tabular}}",
               r"\caption{Minimal-pair accuracy (\%): share of twin pairs for which the reader (Qwen2.5-1.5B) answers "
               r"\emph{both} questions correctly. The twins differ only in the target constraint (polarity, number, "
               r"date, group or condition asked about) and have different gold answers, so a reader that ignores "
@@ -385,8 +498,8 @@ def pair_table(raw, ratios=(0.1, 0.2)):
 
 def reader_table(res, main_df, ratios=(0.1, 0.2)):
     """Accuracy (mean over the four test sets) and synthetic pair accuracy for each reader size."""
-    fams = [("full", "Full context"), ("llmlingua2_ft", "LLMLingua-2 (retr.)"), ("conkeep_base", "ConKeep-base"),
-            ("conkeep_full", "ConKeep")]
+    fams = [("full", "Full context"), ("llmlingua2_ft", "LLMLingua-2 (retr.)"),
+            ("llmlingua2_q", "LLMLingua-2 (retr., +q)"), ("conkeep_base", "ConKeep-base"), ("conkeep_full", "ConKeep")]
     lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3pt}",
              r"\begin{tabular}{lcccc}", r"\toprule",
              r" & \multicolumn{2}{c}{Mean acc.} & \multicolumn{2}{c}{Pair acc.} \\",
@@ -397,6 +510,8 @@ def reader_table(res, main_df, ratios=(0.1, 0.2)):
         raw = load_raw(res, sub)
         if raw.empty:
             continue
+        if sub:  # larger readers: seed-0 compressors only, so that every method is matched
+            raw = raw[raw["seed"].isin(["0", "-"])]
         lines += [r"\midrule", f"\\multicolumn{{5}}{{l}}{{\\textit{{Reader: {rname}}}}} \\\\"]
         pa = pair_acc(raw)
         nsets = raw["set"].nunique()
@@ -415,7 +530,8 @@ def reader_table(res, main_df, ratios=(0.1, 0.2)):
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Effect of reader size. All readers see exactly the same compressed contexts. Mean acc.: "
               r"accuracy averaged over the four test sets; pair acc.: minimal-pair accuracy averaged over Syn-ID "
-              r"and Syn-OOD. 1.5B and 3B: 3 compressor seeds; 7B: seed 0.}",
+              r"and Syn-OOD. 1.5B reader: learned compressors averaged over 3 seeds (retrained LLMLingua-2: seed 0); "
+              r"other readers: seed-0 compressors. 7B: $r{=}0.2$ only.}",
               r"\label{tab:readers}", r"\end{table}"]
     return "\n".join(lines)
 
@@ -428,12 +544,21 @@ if __name__ == "__main__":
     raw = load_raw(res)
     sig = significance(res)
     print(sig.to_string())
-    for name, tex in (("main", main_table(df)), ("ablation", ablation_table(df)), ("efficiency", efficiency_table(load_cost(res, df))),
-                      ("pairs", pair_table(raw)), ("readers", reader_table(res, df))):
+    v100 = os.path.exists(os.path.join(res, "efficiency_v100.csv"))
+    eff = efficiency_v100_table(res, df) if v100 else efficiency_table(load_cost(res, df))
+    tabs = [("main", main_table(df)), ("ablation", ablation_table(df)), ("efficiency", eff),
+            ("pairs", pair_table(raw)), ("readers", reader_table(res, df))]
+    res_long = os.path.join(res, "..", "results_long")
+    if os.path.exists(os.path.join(res_long, "summary.csv")):
+        tabs.append(("long", long_table(res_long)))
+    for name, tex in tabs:
         with open(os.path.join(ov, "tables", f"{name}.tex"), "w") as f:
             f.write(tex + "\n")
     ratio_figure(df, os.path.join(ov, "figures", "acc_vs_ratio.pdf"))
     kind_figure(df, os.path.join(ov, "figures", "acc_by_kind.pdf"))
     crr_lam_figure(df, res, os.path.join(ov, "figures", "crr_lambda.pdf"))
-    energy_figure(df, os.path.join(ov, "figures", "acc_vs_energy.pdf"), cost=load_cost(res, df))
+    if v100:
+        energy_figure_v100(df, res, os.path.join(ov, "figures", "acc_vs_energy.pdf"))
+    else:
+        energy_figure(df, os.path.join(ov, "figures", "acc_vs_energy.pdf"), cost=load_cost(res, df))
     print("wrote tables and figures to", ov)

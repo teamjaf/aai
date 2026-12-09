@@ -1,0 +1,32 @@
+skip compress syn_test_id
+skip compress syn_test_ood
+skip compress squad_test_constraint
+skip compress condaqa_test
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   3%|2         | 9/338 [00:00<00:05, 57.62it/s]Loading weights:   6%|6         | 21/338 [00:00<00:04, 68.69it/s]Loading weights:  10%|#         | 35/338 [00:00<00:03, 92.90it/s]Loading weights:  13%|#3        | 45/338 [00:00<00:03, 75.74it/s]Loading weights:  18%|#8        | 61/338 [00:00<00:02, 96.22it/s]Loading weights:  21%|##1       | 72/338 [00:00<00:02, 94.65it/s]Loading weights:  25%|##4       | 83/338 [00:00<00:02, 88.94it/s]Loading weights:  28%|##8       | 95/338 [00:01<00:02, 91.25it/s]Loading weights:  32%|###1      | 107/338 [00:01<00:02, 93.32it/s]Loading weights:  36%|###5      | 121/338 [00:01<00:02, 99.24it/s]Loading weights:  39%|###9      | 132/338 [00:01<00:02, 97.47it/s]Loading weights:  43%|####3     | 147/338 [00:01<00:01, 110.67it/s]Loading weights:  47%|####7     | 159/338 [00:01<00:01, 108.17it/s]Loading weights:  51%|#####     | 171/338 [00:01<00:01, 103.82it/s]Loading weights:  54%|#####3    | 182/338 [00:01<00:01, 103.59it/s]Loading weights:  57%|#####7    | 193/338 [00:02<00:01, 101.99it/s]Loading weights:  60%|######    | 204/338 [00:02<00:01, 99.45it/s] Loading weights:  63%|######3   | 214/338 [00:02<00:01, 98.30it/s]Loading weights:  67%|######6   | 226/338 [00:02<00:01, 98.54it/s]Loading weights:  70%|######9   | 236/338 [00:02<00:01, 92.02it/s]Loading weights:  73%|#######2  | 246/338 [00:02<00:01, 86.06it/s]Loading weights:  78%|#######7  | 263/338 [00:02<00:00, 103.20it/s]Loading weights:  82%|########1 | 276/338 [00:02<00:00, 105.85it/s]Loading weights:  85%|########4 | 287/338 [00:02<00:00, 104.15it/s]Loading weights:  88%|########8 | 298/338 [00:03<00:00, 102.74it/s]Loading weights:  91%|#########1| 309/338 [00:03<00:00, 96.58it/s] Loading weights:  96%|#########5| 324/338 [00:03<00:00, 107.50it/s]Loading weights: 100%|##########| 338/338 [00:03<00:00, 101.34it/s]
+read syn_test_id: 43800 rows, 0 unique new prompts
+syn_test_id            full                   r=1.00 acc=0.700 crr=1.000
+syn_test_id            truncate               r=0.20 acc=0.382 crr=0.194
+syn_test_id            random                 r=0.20 acc=0.325 crr=0.191
+syn_test_id            bm25                   r=0.20 acc=0.748 crr=0.949
+syn_test_id            selective_context      r=0.20 acc=0.302 crr=0.162
+syn_test_id            llmlingua2             r=0.20 acc=0.385 crr=0.245
+syn_test_id            conkeep_base_s0        r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_base+span_s0       r=0.20 acc=0.735 crr=1.000
+syn_test_id            conkeep_full_s0        r=0.20 acc=0.740 crr=1.000
+syn_test_id            abl_full-span_s0       r=0.20 acc=0.737 crr=1.000
+syn_test_id            llmlingua2_ft_s0       r=0.20 acc=0.700 crr=0.943
+syn_test_id            abl_noemb_s0           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s0        r=0.20 acc=0.713 crr=1.000
+syn_test_id            conkeep_base_s1        r=0.20 acc=0.730 crr=1.000
+syn_test_id            abl_base+span_s1       r=0.20 acc=0.728 crr=1.000
+syn_test_id            conkeep_full_s1        r=0.20 acc=0.733 crr=1.000
+syn_test_id            abl_full-span_s1       r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_noemb_s1           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s1        r=0.20 acc=0.745 crr=1.000
+syn_test_id            conkeep_base_s2        r=0.20 acc=0.735 crr=1.000
+syn_test_id            abl_base+span_s2       r=0.20 acc=0.740 crr=1.000
+syn_test_id            conkeep_full_s2        r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_full-span_s2       r=0.20 acc=0.732 crr=1.000
+syn_test_id            abl_noemb_s2           r=0.20 acc=0.743 crr=1.000
+syn_test_id            abl_noweight_s2        r=0.20 acc=0.750 crr=1.000
+read syn_test_ood: 43800 rows, 18310 unique new prompts

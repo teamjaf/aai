@@ -39,14 +39,18 @@ def main():
     out_dir = os.path.join(args.res, f"reader_{args.tag}")
     os.makedirs(out_dir, exist_ok=True)
     reader = Reader(args.reader, "cuda", bits=args.bits, cpu_embed=args.cpu_embed)
-    rows_out = []
+    # merge mode: keep (method, ratio) groups read earlier into this folder and read only the new ones
+    sum_p = os.path.join(out_dir, "summary.csv")
+    rows_out = list(csv.DictReader(open(sum_p))) if os.path.exists(sum_p) else []
     for tset in args.sets.split(","):
         exs = {e["id"]: e for e in read_jsonl(os.path.join(args.data, f"{tset}.jsonl"))}
+        raw_p = os.path.join(out_dir, f"raw_{tset}.jsonl")
+        done = {(r["method"], r["ratio"]) for r in read_jsonl(raw_p)} if os.path.exists(raw_p) else set()
         groups = defaultdict(list)
         for r in read_jsonl(os.path.join(args.res, f"raw_{tset}.jsonl")):
-            if pat.match(r["method"]) and r["ratio"] in ratios:
+            if pat.match(r["method"]) and r["ratio"] in ratios and (r["method"], r["ratio"]) not in done:
                 groups[(r["method"], r["ratio"])].append(r)
-        with open(os.path.join(out_dir, f"raw_{tset}.jsonl"), "w", encoding="utf-8") as raw:
+        with open(raw_p, "a", encoding="utf-8") as raw:
             for (method, ratio), rs in sorted(groups.items()):
                 preds, _ = reader.answer([r["ctx"] for r in rs], [exs[r["id"]]["question"] for r in rs], bs=args.bs)
                 torch.cuda.empty_cache()
@@ -59,10 +63,11 @@ def main():
                 rows_out.append(dict(set=tset, method=method, ratio=ratio, n=len(rs), acc=mean(accs),
                                      crr=mean([r["crr"] for r in rs])))
                 print(f"{args.tag} {tset:22s} {method:22s} r={ratio:.2f} acc={rows_out[-1]['acc']:.3f}", flush=True)
-        with open(os.path.join(out_dir, "summary.csv"), "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows_out[0]))
-            w.writeheader()
-            w.writerows(rows_out)
+                raw.flush()
+                with open(sum_p, "w", newline="") as f:
+                    w = csv.DictWriter(f, fieldnames=["set", "method", "ratio", "n", "acc", "crr"])
+                    w.writeheader()
+                    w.writerows(rows_out)
 
 
 if __name__ == "__main__":

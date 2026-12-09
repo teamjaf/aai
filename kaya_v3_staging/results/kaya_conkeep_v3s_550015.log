@@ -1,0 +1,70 @@
+=== k019.hpc.uwa.edu.au Thu Dec  3 22:51:35 AWST 2026
+Tesla V100-PCIE-32GB, 32768 MiB
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 94/199 [00:00<00:00, 937.40it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1315.66it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=ll2q lam=1.0 params=177.9M train_feats=12235 steps=1146
+epoch 0 loss 0.1192 dev_auc 1.0000 (251s)
+epoch 1 loss 0.0472 dev_auc 1.0000 (505s)
+epoch 2 loss 0.0282 dev_auc 1.0000 (759s)
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 94/199 [00:00<00:00, 909.83it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1157.41it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=ll2q lam=1.0 params=177.9M train_feats=12235 steps=1146
+epoch 0 loss 0.1232 dev_auc 1.0000 (249s)
+epoch 1 loss 0.0473 dev_auc 1.0000 (504s)
+epoch 2 loss 0.0285 dev_auc 1.0000 (758s)
+Traceback (most recent call last):
+  File "/scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/torch/serialization.py", line 944, in save
+    _save(
+  File "/scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/torch/serialization.py", line 1216, in _save
+    zip_file.write_record(name, storage, num_bytes)
+RuntimeError: [enforce fail at inline_container.cc:815] . PytorchStreamWriter failed writing file data/111: file write failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mmfs1/data/home/jhossain/aaai-conkeep/codebase/src/ccc/train.py", line 133, in <module>
+    main()
+object address  : 0x7fc739519120
+

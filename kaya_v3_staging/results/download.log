@@ -1,0 +1,5 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:  11%|#1        | 1/9 [00:00<00:02,  3.34it/s]Fetching 9 files:  56%|#####5    | 5/9 [00:00<00:00, 15.03it/s]Fetching 9 files:  78%|#######7  | 7/9 [00:20<00:00, 15.03it/s]Fetching 9 files:  89%|########8 | 8/9 [01:46<00:16, 16.88s/it]Fetching 9 files: 100%|##########| 9/9 [02:07<00:00, 17.68s/it]Fetching 9 files: 100%|##########| 9/9 [02:07<00:00, 14.17s/it]
+C:\Users\moham\.cache\huggingface\hub\models--Qwen--Qwen2.5-3B-Instruct\snapshots\aa8e72537993ba99e69dfaafa59ed015b17504d1
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|##########| 11/11 [00:00<00:00, 1827.15it/s]
+C:\Users\moham\.cache\huggingface\hub\models--Qwen--Qwen2.5-7B-Instruct\snapshots\a09a35458c702b33eeacc393d103063234e8bc28

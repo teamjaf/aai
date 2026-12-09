@@ -28,6 +28,10 @@ VARIANTS = {
     # LLMLingua-2 recipe (question-blind mBERT-base classifier, unweighted BCE) retrained on our data
     "ll2": dict(use_type_emb=False, weighted=False, query_aware=False,
                 backbone="google-bert/bert-base-multilingual-cased"),
+    # same recipe but the question is prepended (question-aware LLMLingua-2), to separate question access
+    # from model size and the constraint-aware parts
+    "ll2q": dict(use_type_emb=False, weighted=False, query_aware=True,
+                 backbone="google-bert/bert-base-multilingual-cased"),
 }
 
 
@@ -63,6 +67,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--bs", type=int, default=32)
+    ap.add_argument("--accum", type=int, default=1, help="gradient accumulation steps (effective batch = bs * accum)")
     ap.add_argument("--lr", type=float, default=None, help="default 1e-4 (ELECTRA-small), 3e-5 for ll2")
     ap.add_argument("--data", default="../data")
     ap.add_argument("--train_files", default="syn_train,squad_train")
@@ -73,7 +78,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     v = VARIANTS[args.variant]
     if args.lr is None:
-        args.lr = 3e-5 if args.variant == "ll2" else 1e-4
+        args.lr = 3e-5 if args.variant in ("ll2", "ll2q") else 1e-4
     out = args.out or f"../checkpoints/conkeep_{args.variant}_s{args.seed}"
     qa = v.get("query_aware", True)
     backbone = v.get("backbone", BACKBONE)
@@ -86,12 +91,12 @@ def main():
     tr = featurize(tok, train_rows, qa)
     dv = featurize(tok, dev_rows, qa)
     col = lambda b: collate(b, tok.pad_token_id)
-    tl = DataLoader(tr, batch_size=args.bs, shuffle=True, collate_fn=col)
+    tl = DataLoader(tr, batch_size=args.bs // args.accum, shuffle=True, collate_fn=col)
     dl = DataLoader(dv, batch_size=64, collate_fn=col)
 
     model = ConKeep(backbone=backbone, use_type_emb=v["use_type_emb"], query_aware=qa).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
-    steps = len(tl) * args.epochs
+    steps = len(tl) // args.accum * args.epochs
     sch = get_linear_schedule_with_warmup(opt, int(0.06 * steps), steps)
     lam = args.lam if v["weighted"] else 1.0
     bce = torch.nn.BCEWithLogitsLoss(reduction="none")
@@ -102,7 +107,7 @@ def main():
     log = []
     for ep in range(args.epochs):
         tot, cnt = 0.0, 0
-        for b in tl:
+        for it, b in enumerate(tl):
             b = {k: t.to(device) for k, t in b.items()}
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
                 logits = model(b["input_ids"], b["attention_mask"], b["token_type_ids"], b["ctags"])
@@ -110,10 +115,12 @@ def main():
             y = b["labels"].clamp(min=0).float()
             w = torch.where(b["ctags"] > 0, lam, 1.0) * m
             loss = (bce(logits.float(), y) * w).sum() / w.sum()
-            loss.backward()
+            (loss / args.accum).backward()
+            tot += loss.item(); cnt += 1
+            if (it + 1) % args.accum:
+                continue
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step(); sch.step(); opt.zero_grad()
-            tot += loss.item(); cnt += 1
         auc = evaluate(model, dl, device)
         log.append(dict(epoch=ep, loss=tot / cnt, dev_auc=auc))
         print(f"epoch {ep} loss {tot/cnt:.4f} dev_auc {auc:.4f} ({time.time()-t0:.0f}s)")

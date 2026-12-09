@@ -1,22 +1,28 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
 \toprule
-Method & Params & Tok. & Comp. & Read & Energy \\
- & & & (ms/q) & (ms/q) & (J/q) \\
+ & & & \multicolumn{2}{c}{Compressor (ms/q)} & \multicolumn{4}{c}{GPU energy per query (J): compression + reading} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}
+Method & Params & Tok. & GPU & CPU & batch 32 & sorted 32 & batch 1 & batch 1, above idle & Acc. (\%) \\
 \midrule
-Full context & -- & 229 & 0.1 & 608 & 20.11 \\
-Truncation & 0 & 98 & 0.0 & 95 & 4.00 \\
-Random drop & 0 & 98 & 0.1 & 92 & 3.90 \\
-BM25 sentences & 0 & 94 & 0.7 & 77 & 3.41 \\
-Selective Context & 124M & 105 & 46.6 & 131 & 7.37 \\
-LLMLingua-2 (177M) & 177M & 100 & 26.7 & 117 & 5.87 \\
-ConKeep-base (14M) & 14M & 100 & 15.9 & 102 & 4.51 \\
-ConKeep (14M, ours) & 14M & 100 & 17.5 & 98 & 4.37 \\
+Full context & -- & 234 & -- & -- & 4.29 & 3.45 & 10.85 & 6.40 & 70.8 \\
+Truncation & 0 & 101 & 0.0 & -- & 2.09 & 1.96 & 8.57 & 4.63 & 40.2 \\
+Random drop & 0 & 101 & 0.0 & -- & 2.05 & 1.94 & 8.43 & 4.55 & 34.8 \\
+BM25 sentences & 0 & 97 & 0.3 & -- & 1.96 & 1.83 & 8.81 & 4.70 & 62.8 \\
+BM25 + constraint spans & 0 & 106 & 0.6 & -- & 2.17 & 2.06 & 8.93 & 4.80 & 57.1 \\
+Selective Context & 124M & 109 & 10.2 & 142 & 3.74 & 3.55 & 10.12 & 5.80 & 35.8 \\
+LLMLingua-2 (public) & 177M & 103 & 9.7 & 101 & 3.30 & 3.12 & 9.27 & 5.28 & 42.4 \\
+LongLLMLingua (0.5B LM) & 494M & 103 & 63.1 & 1109 & 7.49 & 7.35 & 13.71 & 7.56 & 36.5 \\
+LLMLingua-2 (retrained) & 177M & 104 & 8.0 & 103 & 3.34 & 3.23 & 10.25 & 5.72 & 57.1 \\
+LLMLingua-2 (retrained, + question) & 177M & 102 & 8.5 & 112 & 3.38 & 3.24 & 10.11 & 5.75 & 70.9 \\
+ConKeep-base (14M) & 14M & 103 & 7.9 & 28 & 2.49 & 2.39 & 9.25 & 4.89 & 70.0 \\
+ConKeep (14M, ours) & 14M & 103 & 8.0 & 28 & 2.45 & 2.33 & 9.35 & 4.94 & 70.5 \\
 \bottomrule
-\end{tabular}
-\caption{Cost per query at $r{=}0.2$, averaged over Syn-ID, Syn-OOD and SQuAD-C (RTX~4050 Laptop GPU, 6\,GB; seed 0). The retrained LLMLingua-2 has the same architecture and cost as the public model. Tok.: reader prompt tokens; Comp.: compressor time per query (unbatched); Read: reader time per query (batch 32, up to 16 new tokens); Energy: GPU energy for compression + reading.}
+\end{tabular}}
+\caption{Cost per query at $r{=}0.2$ on one NVIDIA V100 (16\,GB), 600 questions (150 from each test set), Qwen2.5-1.5B reader in half precision, up to 16 new tokens. Tok.: reader prompt tokens. Compressor latency is per query (one query at a time) on the GPU and on 8 CPU cores. Energy is GPU board energy from NVML for compression plus reading, with the queries in data order (batch 32), sorted by prompt length (sorted 32) or one at a time (batch 1); the last energy column subtracts the idle power of the GPU (38\,W). Acc.: mean accuracy over the four test sets (as in Table~\ref{tab:main}); the cost runs use seed-0 models.}
 \label{tab:efficiency}
-\end{table}
+\end{table*}

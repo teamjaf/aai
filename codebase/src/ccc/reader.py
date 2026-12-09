@@ -1,4 +1,5 @@
 """Downstream LLM reader, answer scoring, and GPU energy metering."""
+import os
 import re
 import string
 import threading
@@ -109,6 +110,36 @@ def score(pred, ex):
 
 
 # ---------------------------------------------------------------- energy
+def nvml_handle(nv):
+    """NVML handle of the GPU that torch uses as cuda:0. NVML ignores CUDA_VISIBLE_DEVICES, so on a shared
+    multi-GPU node index 0 can be another job's GPU; match by UUID instead."""
+    try:
+        uuid = str(torch.cuda.get_device_properties(0).uuid)
+        for i in range(nv.nvmlDeviceGetCount()):
+            h = nv.nvmlDeviceGetHandleByIndex(i)
+            u = nv.nvmlDeviceGetUUID(h)
+            u = u.decode() if isinstance(u, bytes) else u
+            if u.replace("GPU-", "") == uuid.replace("GPU-", ""):
+                return h
+    except Exception:
+        pass
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0]
+    return nv.nvmlDeviceGetHandleByIndex(int(vis) if vis.isdigit() else 0)
+
+
+def idle_power(seconds=10.0, interval=0.1):
+    """Mean GPU board power (W) while nothing runs, for reporting energy above idle."""
+    import pynvml
+    pynvml.nvmlInit()
+    h = nvml_handle(pynvml)
+    torch.cuda.synchronize()
+    xs, t0 = [], time.perf_counter()
+    while time.perf_counter() - t0 < seconds:
+        xs.append(pynvml.nvmlDeviceGetPowerUsage(h) / 1000.0)
+        time.sleep(interval)
+    return sum(xs) / len(xs)
+
+
 class EnergyMeter:
     """GPU energy in joules via NVML (hardware counter if available, else power sampling)."""
 
@@ -118,7 +149,7 @@ class EnergyMeter:
             import pynvml
             pynvml.nvmlInit()
             self.nv = pynvml
-            self.h = pynvml.nvmlDeviceGetHandleByIndex(0)
+            self.h = nvml_handle(pynvml)
             try:
                 pynvml.nvmlDeviceGetTotalEnergyConsumption(self.h)
                 self.counter = True
@@ -132,6 +163,7 @@ class EnergyMeter:
         if self.nv is None:
             return self
         torch.cuda.synchronize()
+        self.ts = time.perf_counter()
         if self.counter:
             self.e0 = self.nv.nvmlDeviceGetTotalEnergyConsumption(self.h)
         else:
@@ -150,6 +182,7 @@ class EnergyMeter:
         if self.nv is None:
             return
         torch.cuda.synchronize()
+        self.seconds = time.perf_counter() - self.ts
         if self.counter:
             self.joules = (self.nv.nvmlDeviceGetTotalEnergyConsumption(self.h) - self.e0) / 1000.0
         else:

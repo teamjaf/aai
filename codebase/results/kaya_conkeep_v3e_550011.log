@@ -1,0 +1,262 @@
+=== k026.hpc.uwa.edu.au Thu Dec  3 22:49:23 AWST 2026
+Tesla V100-PCIE-16GB, 16384 MiB, 250.00 W
+CPU(s):                               16
+Model name:                           Intel(R) Xeon(R) Silver 4215 CPU @ 2.50GHz
+CPU(s) scaling MHz:                   85%
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+idle power 37.8 W
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<02:48,  2.00it/s]Loading weights:  22%|██▏       | 75/338 [00:00<00:01, 160.42it/s]Loading weights:  33%|███▎      | 113/338 [00:00<00:01, 163.03it/s]Loading weights:  42%|████▏     | 142/338 [00:01<00:01, 164.85it/s]Loading weights:  49%|████▉     | 166/338 [00:01<00:00, 172.32it/s]Loading weights:  56%|█████▌    | 189/338 [00:01<00:00, 159.78it/s]Loading weights:  62%|██████▏   | 209/338 [00:01<00:00, 145.34it/s]Loading weights:  69%|██████▊   | 232/338 [00:01<00:00, 162.04it/s]Loading weights:  75%|███████▌  | 255/338 [00:01<00:00, 161.14it/s]Loading weights:  83%|████████▎ | 279/338 [00:01<00:00, 157.66it/s]Loading weights:  90%|████████▉ | 303/338 [00:01<00:00, 173.74it/s]Loading weights:  95%|█████████▌| 322/338 [00:02<00:00, 166.03it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 155.17it/s]
+eff2 full                 tok=234 comp=0.0ms/0.000J cpu=0.0ms | J/q bs32=4.29 sorted=3.45 bs1=10.85 prefill=5.85
+eff2 truncate             tok=101 comp=0.0ms/0.000J cpu=nanms | J/q bs32=2.09 sorted=1.96 bs1=8.57 prefill=4.22
+eff2 random               tok=101 comp=0.0ms/0.003J cpu=nanms | J/q bs32=2.05 sorted=1.93 bs1=8.42 prefill=4.21
+eff2 bm25                 tok=97 comp=0.3ms/0.016J cpu=nanms | J/q bs32=1.94 sorted=1.82 bs1=8.80 prefill=4.16
+eff2 bm25_tags            tok=106 comp=0.6ms/0.031J cpu=nanms | J/q bs32=2.14 sorted=2.02 bs1=8.90 prefill=4.22
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 56/148 [00:00<00:00, 558.02it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1315.48it/s]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 6333.54it/s]
+eff2 selective_context    tok=109 comp=10.2ms/1.528J cpu=141.7ms | J/q bs32=2.21 sorted=2.02 bs1=8.59 prefill=4.24
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  55%|█████▌    | 110/199 [00:00<00:00, 1084.43it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1879.56it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6036.24it/s]
+eff2 llmlingua2           tok=103 comp=9.7ms/1.285J cpu=101.1ms | J/q bs32=2.02 sorted=1.83 bs1=7.98 prefill=4.25
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:45,  6.42it/s]Loading weights:  26%|██▌       | 75/290 [00:00<00:00, 327.76it/s]Loading weights:  39%|███▊      | 112/290 [00:00<00:00, 248.47it/s]Loading weights:  49%|████▊     | 141/290 [00:00<00:00, 247.70it/s]Loading weights:  60%|█████▉    | 173/290 [00:00<00:00, 244.30it/s]Loading weights:  76%|███████▌  | 220/290 [00:00<00:00, 278.45it/s]Loading weights:  86%|████████▌ | 249/290 [00:00<00:00, 281.42it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 276.13it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:07,  4.29it/s]Loading weights:  31%|███       | 89/290 [00:00<00:00, 326.88it/s]Loading weights:  48%|████▊     | 138/290 [00:00<00:00, 302.05it/s]Loading weights:  61%|██████    | 177/290 [00:00<00:00, 266.03it/s]Loading weights:  72%|███████▏  | 209/290 [00:00<00:00, 266.65it/s]Loading weights:  84%|████████▍ | 243/290 [00:00<00:00, 262.50it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 275.72it/s]
+eff2 longllmlingua        tok=103 comp=63.1ms/5.505J cpu=1109.3ms | J/q bs32=1.99 sorted=1.85 bs1=8.20 prefill=4.18
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 77/199 [00:00<00:00, 769.11it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1491.68it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8691.09it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 llmlingua2_ft_s0     tok=104 comp=8.0ms/1.229J cpu=103.4ms | J/q bs32=2.11 sorted=2.00 bs1=9.02 prefill=4.18
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  31%|███       | 61/199 [00:00<00:00, 604.44it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1569.12it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8359.37it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 llmlingua2_q_s0      tok=102 comp=8.5ms/1.333J cpu=111.8ms | J/q bs32=2.04 sorted=1.91 bs1=8.78 prefill=4.19
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 25370.57it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 23558.19it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 conkeep_base_s0      tok=103 comp=7.9ms/0.441J cpu=27.6ms | J/q bs32=2.05 sorted=1.95 bs1=8.81 prefill=4.17
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 27798.12it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 29779.74it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 conkeep_full_s0      tok=103 comp=8.0ms/0.437J cpu=27.7ms | J/q bs32=2.01 sorted=1.89 bs1=8.91 prefill=4.16
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+idle power 39.0 W
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<03:04,  1.83it/s]Loading weights:  19%|█▉        | 65/338 [00:00<00:02, 133.16it/s]Loading weights:  30%|███       | 102/338 [00:00<00:01, 142.73it/s]Loading weights:  38%|███▊      | 130/338 [00:01<00:01, 158.90it/s]Loading weights:  46%|████▌     | 155/338 [00:01<00:01, 147.60it/s]Loading weights:  52%|█████▏    | 176/338 [00:01<00:01, 158.74it/s]Loading weights:  58%|█████▊    | 197/338 [00:01<00:00, 152.62it/s]Loading weights:  65%|██████▍   | 219/338 [00:01<00:00, 155.91it/s]Loading weights:  72%|███████▏  | 243/338 [00:01<00:00, 162.58it/s]Loading weights:  77%|███████▋  | 261/338 [00:01<00:00, 165.17it/s]Loading weights:  83%|████████▎ | 279/338 [00:01<00:00, 161.43it/s]Loading weights:  88%|████████▊ | 299/338 [00:02<00:00, 160.42it/s]Loading weights:  93%|█████████▎| 316/338 [00:02<00:00, 160.70it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 148.52it/s]
+eff2 full                 tok=1186 comp=0.0ms/0.000J cpu=0.0ms | J/q bs32=20.18 sorted=16.54 bs1=40.58 prefill=30.05
+eff2 truncate             tok=291 comp=0.0ms/0.004J cpu=nanms | J/q bs32=5.28 sorted=4.53 bs1=14.98 prefill=6.97
+eff2 random               tok=290 comp=0.2ms/0.015J cpu=nanms | J/q bs32=5.16 sorted=4.52 bs1=14.94 prefill=6.92
+eff2 bm25                 tok=285 comp=1.1ms/0.062J cpu=nanms | J/q bs32=5.18 sorted=4.52 bs1=16.15 prefill=6.85
+eff2 bm25_tags            tok=350 comp=3.0ms/0.148J cpu=nanms | J/q bs32=6.41 sorted=5.31 bs1=17.12 prefill=7.84
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  37%|███▋      | 55/148 [00:00<00:00, 546.57it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1289.49it/s]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 6415.23it/s]
+eff2 selective_context    tok=388 comp=42.6ms/8.037J cpu=830.9ms | J/q bs32=6.49 sorted=5.51 bs1=16.34 prefill=8.49
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2044.87it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6429.07it/s]
+eff2 llmlingua2           tok=322 comp=46.2ms/6.734J cpu=617.1ms | J/q bs32=5.41 sorted=4.69 bs1=14.87 prefill=7.35
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:07,  4.31it/s]Loading weights:  34%|███▍      | 99/290 [00:00<00:00, 346.15it/s]Loading weights:  51%|█████     | 147/290 [00:00<00:00, 293.60it/s]Loading weights:  67%|██████▋   | 195/290 [00:00<00:00, 314.45it/s]Loading weights:  80%|████████  | 232/290 [00:00<00:00, 295.25it/s]Loading weights:  91%|█████████▏| 265/290 [00:00<00:00, 287.80it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 272.86it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  41%|████      | 119/290 [00:00<00:00, 1188.39it/s]Loading weights:  93%|█████████▎| 269/290 [00:00<00:00, 1362.33it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1420.39it/s]
+eff2 longllmlingua        tok=316 comp=161.7ms/32.186J cpu=6810.5ms | J/q bs32=5.49 sorted=4.72 bs1=15.06 prefill=7.23
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  41%|████      | 82/199 [00:00<00:00, 817.95it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1490.21it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7711.54it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 llmlingua2_ft_s0     tok=331 comp=31.5ms/6.763J cpu=612.7ms | J/q bs32=5.61 sorted=4.95 bs1=16.42 prefill=7.46
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7625.17it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8736.58it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 llmlingua2_q_s0      tok=318 comp=33.4ms/7.125J cpu=642.4ms | J/q bs32=5.71 sorted=4.85 bs1=16.79 prefill=7.29
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 27860.29it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 32160.69it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 conkeep_base_s0      tok=323 comp=14.7ms/1.500J cpu=105.8ms | J/q bs32=5.91 sorted=4.94 bs1=16.90 prefill=7.36
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 23096.64it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 28959.35it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+eff2 conkeep_full_s0      tok=322 comp=16.1ms/1.525J cpu=109.6ms | J/q bs32=5.85 sorted=4.92 bs1=16.96 prefill=7.36
+KAYA_V3E_DONE Thu Dec  3 23:52:29 AWST 2026

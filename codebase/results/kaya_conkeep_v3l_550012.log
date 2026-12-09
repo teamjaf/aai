@@ -1,0 +1,124 @@
+=== k031.hpc.uwa.edu.au Thu Dec  3 22:49:28 AWST 2026
+Tesla V100-PCIE-16GB, 16384 MiB
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  45%|████▍     | 66/148 [00:00<00:00, 635.54it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1362.46it/s]
+compress squad_long             selective_context      44.8ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  50%|█████     | 100/199 [00:00<00:00, 995.05it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1653.34it/s]
+compress squad_long             llmlingua2             47.6ms/ex
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:12,  3.99it/s]Loading weights:  34%|███▍      | 99/290 [00:00<00:00, 344.96it/s]Loading weights:  52%|█████▏    | 152/290 [00:00<00:00, 278.76it/s]Loading weights:  66%|██████▌   | 191/290 [00:00<00:00, 301.81it/s]Loading weights:  79%|███████▉  | 229/290 [00:00<00:00, 280.05it/s]Loading weights:  92%|█████████▏| 267/290 [00:01<00:00, 273.49it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 275.59it/s]
+compress squad_long             longllmlingua          161.9ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 26145.42it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_long             conkeep_base_s0        17.3ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20688.74it/s]
+[transformers] [1mElectraModel LOAD REPORT[0m from: google/electra-small-discriminator
+Key                                               | Status     |  | 
+--------------------------------------------------+------------+--+-
+discriminator_predictions.dense.bias              | UNEXPECTED |  | 
+discriminator_predictions.dense.weight            | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.weight | UNEXPECTED |  | 
+discriminator_predictions.dense_prediction.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_long             conkeep_full_s0        17.1ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  34%|███▎      | 67/199 [00:00<00:00, 617.23it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1262.17it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_long             conkeep_ll2_s0         31.3ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5339.54it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_long             conkeep_ll2q_s0        33.1ms/ex
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<04:08,  1.35it/s]Loading weights:  26%|██▌       | 87/338 [00:00<00:01, 126.86it/s]Loading weights:  35%|███▍      | 118/338 [00:01<00:01, 144.75it/s]Loading weights:  43%|████▎     | 144/338 [00:01<00:01, 150.06it/s]Loading weights:  49%|████▉     | 167/338 [00:01<00:01, 139.06it/s]Loading weights:  55%|█████▌    | 186/338 [00:01<00:01, 142.52it/s]Loading weights:  61%|██████    | 207/338 [00:01<00:00, 153.10it/s]Loading weights:  67%|██████▋   | 225/338 [00:01<00:00, 158.66it/s]Loading weights:  72%|███████▏  | 244/338 [00:01<00:00, 165.17it/s]Loading weights:  79%|███████▉  | 267/338 [00:01<00:00, 169.04it/s]Loading weights:  86%|████████▌ | 291/338 [00:02<00:00, 163.05it/s]Loading weights:  92%|█████████▏| 311/338 [00:02<00:00, 166.18it/s]Loading weights:  97%|█████████▋| 329/338 [00:02<00:00, 160.14it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 142.04it/s]
+read squad_long: 29400 rows, 29031 unique new prompts
+  squad_long 1024/29031 (35s)
+  squad_long 2048/29031 (69s)
+  squad_long 3072/29031 (100s)
+  squad_long 4096/29031 (134s)
+  squad_long 5120/29031 (168s)
+  squad_long 6144/29031 (201s)
+  squad_long 7168/29031 (234s)
+  squad_long 8192/29031 (273s)
+  squad_long 9216/29031 (312s)
+  squad_long 10240/29031 (351s)
+  squad_long 11264/29031 (391s)
+  squad_long 12288/29031 (434s)
+  squad_long 13312/29031 (478s)
+  squad_long 14336/29031 (524s)
+  squad_long 15360/29031 (573s)
+  squad_long 16384/29031 (625s)
+  squad_long 17408/29031 (678s)
+  squad_long 18432/29031 (732s)
+  squad_long 19456/29031 (785s)
+  squad_long 20480/29031 (839s)
+  squad_long 21504/29031 (895s)
+  squad_long 22528/29031 (956s)
+  squad_long 23552/29031 (1017s)
+  squad_long 24576/29031 (1078s)
+  squad_long 25600/29031 (1143s)
+  squad_long 26624/29031 (1208s)
+  squad_long 27648/29031 (1274s)
+  squad_long 28672/29031 (1349s)
+  squad_long 29031/29031 (1384s)
+squad_long             full                   r=1.00 acc=0.750 crr=1.000
+squad_long             truncate               r=0.20 acc=0.240 crr=0.242
+squad_long             random                 r=0.20 acc=0.115 crr=0.199
+squad_long             bm25                   r=0.20 acc=0.758 crr=0.966
+squad_long             selective_context      r=0.20 acc=0.217 crr=0.249
+squad_long             llmlingua2             r=0.20 acc=0.268 crr=0.353
+squad_long             bm25_tags              r=0.20 acc=0.737 crr=1.000
+squad_long             longllmlingua          r=0.20 acc=0.263 crr=0.411
+squad_long             conkeep_base_s0        r=0.20 acc=0.715 crr=0.924
+squad_long             abl_base+span_s0       r=0.20 acc=0.712 crr=0.932
+squad_long             conkeep_full_s0        r=0.20 acc=0.707 crr=0.914
+squad_long             abl_full-span_s0       r=0.20 acc=0.685 crr=0.906
+squad_long             llmlingua2_ft_s0       r=0.20 acc=0.282 crr=0.375
+squad_long             llmlingua2_q_s0        r=0.20 acc=0.720 crr=0.966
+KAYA_V3L_DONE Thu Dec  3 23:17:59 AWST 2026

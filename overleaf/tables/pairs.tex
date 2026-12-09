@@ -2,6 +2,7 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
  & \multicolumn{2}{c}{Syn-ID} & \multicolumn{2}{c}{Syn-OOD} \\
@@ -10,13 +11,16 @@ $r$ & 0.1 & 0.2 & 0.1 & 0.2 \\
 \midrule
 Full context & \multicolumn{2}{c}{58.7} & \multicolumn{2}{c}{56.3} \\
 BM25 sentences & 35.7 & 61.0 & 25.7 & 59.7 \\
+BM25 + constraint spans & 11.3 & 31.7 & 11.3 & 31.3 \\
 Selective Context & 1.3 & 1.7 & 0.3 & 2.0 \\
 LLMLingua-2 (public) & 3.3 & 8.3 & 2.7 & 8.3 \\
+LongLLMLingua (0.5B LM) & 10.7 & 16.3 & 5.0 & 9.7 \\
 LLMLingua-2 (retrained) & 29.0 & 56.0 & 28.3 & 48.3 \\
+LLMLingua-2 (retrained, + question) & 61.3$_{\pm0.9}$ & 62.7$_{\pm0.6}$ & 61.6$_{\pm1.4}$ & 65.3$_{\pm0.6}$ \\
 ConKeep-base (14M) & 60.6$_{\pm1.3}$ & 59.8$_{\pm0.2}$ & 62.6$_{\pm1.0}$ & 63.8$_{\pm1.2}$ \\
 ConKeep (14M, ours) & 61.6$_{\pm0.5}$ & 61.2$_{\pm1.2}$ & 62.8$_{\pm0.7}$ & 65.3$_{\pm1.3}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Minimal-pair accuracy (\%): share of twin pairs for which the reader (Qwen2.5-1.5B) answers \emph{both} questions correctly. The twins differ only in the target constraint (polarity, number, date, group or condition asked about) and have different gold answers, so a reader that ignores the constraint, or always answers the same, scores at most 50\% on yes/no pairs and near 0 on number and date pairs.}
 \label{tab:pairs}
 \end{table}

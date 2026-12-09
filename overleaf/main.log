@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.25)  3 DEC 2026 18:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.25)  4 DEC 2026 15:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -722,44 +722,38 @@ LaTeX Font Info:    Font shape `T1/ntxtlf/m/it' will be
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
 (Font)              scaled to size 9.0pt on input line 40.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/it' will be
-(Font)              scaled to size 10.0pt on input line 47.
+(Font)              scaled to size 10.0pt on input line 48.
 LaTeX Font Info:    Font shape `T1/ntxtlf/b/it' will be
-(Font)              scaled to size 10.0pt on input line 49.
+(Font)              scaled to size 10.0pt on input line 50.
 LaTeX Font Info:    Trying to load font information for TS1+ntxtlf on input lin
-e 54.
+e 55.
  (/Users/teamjaaf/Library/texmf/tex/latex/newtx/ts1ntxtlf.fd
 File: ts1ntxtlf.fd 2015/01/18 v1.0 fd file for TS1/ntxtlf
 )
 LaTeX Font Info:    Font shape `TS1/ntxtlf/m/n' will be
-(Font)              scaled to size 10.0pt on input line 54.
-LaTeX Font Info:    Font shape `T1/ntxtlf/b/sc' will be
-(Font)              scaled to size 10.0pt on input line 54.
-
-Underfull \hbox (badness 1360) in paragraph at lines 55--56
-\T1/ntxtlf/m/n/10 with ex-act word-level la-bels, an out-of-distribution
- []
-
+(Font)              scaled to size 10.0pt on input line 55.
+LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
+(Font)              scaled to size 10.0pt on input line 55.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
-(Font)              scaled to size 7.0pt on input line 66.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 66.
+(Font)              scaled to size 7.0pt on input line 67.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 67.
+
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 66.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 67.
 
 
 (/usr/local/texlive/2026basic/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Font shape `T1/ntxtlf/b/n' will be
-(Font)              scaled to size 7.0pt on input line 67.
+(Font)              scaled to size 7.0pt on input line 68.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
-(Font)              scaled to size 7.0pt on input line 67.
+(Font)              scaled to size 7.0pt on input line 68.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
-(Font)              scaled to size 6.0pt on input line 73.
-LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
-(Font)              scaled to size 10.0pt on input line 76.
+(Font)              scaled to size 6.0pt on input line 74.
  [1{/Users/teamjaaf/Library/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap
 /pdftex.map}{/Users/teamjaaf/Library/texmf/fonts/enc/dvips/newtx/ntx-ec-tlf.enc
 }
@@ -769,65 +763,44 @@ LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
 {/Users/teamjaaf/Library/texmf/fonts/enc/dvips/newtx/ntx-ec-tlf-pc.enc}{/Users/
 teamjaaf/Library/texmf/fonts/enc/dvips/tex-gyre/q-ts1.enc}]
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
-(Font)              scaled to size 5.0pt on input line 122.
- [2] (./tables/main.tex
-[3])
-<figures/acc_vs_ratio.pdf, id=32, 499.30164pt x 161.62758pt>
-File: figures/acc_vs_ratio.pdf Graphic file (type pdf)
-<use figures/acc_vs_ratio.pdf>
-Package pdftex.def Info: figures/acc_vs_ratio.pdf  used on input line 201.
-(pdftex.def)             Requested size: 495.77003pt x 160.49023pt.
+(Font)              scaled to size 5.0pt on input line 123.
+ [2] [3]
+Underfull \hbox (badness 1163) in paragraph at lines 195--197
+ \T1/ntxtlf/b/n/10 Cost mea-sure-ment. \T1/ntxtlf/m/n/10 All costs are mea-sure
+d on one
+ []
 
-Underfull \hbox (badness 10000) in paragraph at lines 216--218
+(./tables/main.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 217--220
  \T1/ntxtlf/b/n/10 The re-trained LLMLingua-2. \T1/ntxtlf/m/n/10 Re-train-ing t
 he
  []
 
-<figures/crr_lambda.pdf, id=33, 256.92863pt x 140.86064pt>
+[4]
+<figures/crr_lambda.pdf, id=34, 238.22655pt x 148.78773pt>
 File: figures/crr_lambda.pdf Graphic file (type pdf)
 <use figures/crr_lambda.pdf>
-Package pdftex.def Info: figures/crr_lambda.pdf  used on input line 235.
-(pdftex.def)             Requested size: 239.39438pt x 131.2505pt.
-(./tables/ablation.tex) (./tables/readers.tex) (./tables/pairs.tex) [4]
-<figures/acc_by_kind.pdf, id=37, 231.6975pt x 128.24133pt>
-File: figures/acc_by_kind.pdf Graphic file (type pdf)
-<use figures/acc_by_kind.pdf>
-Package pdftex.def Info: figures/acc_by_kind.pdf  used on input line 267.
-(pdftex.def)             Requested size: 239.39438pt x 132.50487pt.
-LaTeX Font Info:    Font shape `T1/ntxtlf/b/n' will be
-(Font)              scaled to size 9.0pt on input line 283.
-
-Underfull \hbox (badness 1509) in paragraph at lines 299--300
- \T1/ntxtlf/b/n/10 Ex-am-ples. \T1/ntxtlf/m/n/10 Ta-ble 5[] shows two real case
-s. In both,
- []
-
-(./tables/efficiency.tex)
-<figures/acc_vs_energy.pdf, id=38, 231.90263pt x 137.42905pt>
-File: figures/acc_vs_energy.pdf Graphic file (type pdf)
-<use figures/acc_vs_energy.pdf>
-Package pdftex.def Info: figures/acc_vs_energy.pdf  used on input line 305.
-(pdftex.def)             Requested size: 239.39438pt x 141.87431pt.
-
+Package pdftex.def Info: figures/crr_lambda.pdf  used on input line 238.
+(pdftex.def)             Requested size: 239.39438pt x 149.52068pt.
+ (./tables/ablation.tex) (./tables/readers.tex) [5 <./figures/crr_lambda.pdf>] 
+(./tables/pairs.tex) (./tables/efficiency.tex) (./tables/long.tex) [6]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [5 <./figures/acc_vs_ratio.pdf>] [6 <./figures/crr_lambda.pdf> <./figures/acc_
-by_kind.pdf>] [7 <./figures/acc_vs_energy.pdf>] (./main.bbl) [8
 
-] (./main.aux)
+(./main.bbl [7]) [8] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 18073 strings out of 469006
- 354119 string characters out of 5454813
- 763590 words of memory out of 5000000
- 46404 multiletter control sequences out of 15000+600000
- 692807 words of font info for 85 fonts, out of 8000000 for 9000
+ 18051 strings out of 469006
+ 353421 string characters out of 5454813
+ 763550 words of memory out of 5000000
+ 46381 multiletter control sequences out of 15000+600000
+ 686531 words of font info for 82 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 89i,13n,117p,966b,783s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 89i,11n,117p,1130b,783s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmex1
 0.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/cm/c
 mmi10.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/amsfonts/
@@ -844,15 +817,14 @@ ype1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2026basic/texmf-dist/fonts
 onts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2026basic/texmf-dis
 t/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2026basic/texmf-
 dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/teamjaaf/Library/texmf/fo
-nts/type1/public/tex-gyre/qtmr.pfb></usr/local/texlive/2026basic/texmf-dist/fon
-ts/type1/urw/zapfding/uzdr.pfb></Users/teamjaaf/Library/texmf/fonts/type1/publi
-c/newtx/ztmb.pfb></Users/teamjaaf/Library/texmf/fonts/type1/public/newtx/ztmbi.
-pfb></Users/teamjaaf/Library/texmf/fonts/type1/public/newtx/ztmr.pfb></Users/te
-amjaaf/Library/texmf/fonts/type1/public/newtx/ztmri.pfb>
-Output written on main.pdf (8 pages, 416838 bytes).
+nts/type1/public/tex-gyre/qtmr.pfb></Users/teamjaaf/Library/texmf/fonts/type1/p
+ublic/newtx/ztmb.pfb></Users/teamjaaf/Library/texmf/fonts/type1/public/newtx/zt
+mbi.pfb></Users/teamjaaf/Library/texmf/fonts/type1/public/newtx/ztmr.pfb></User
+s/teamjaaf/Library/texmf/fonts/type1/public/newtx/ztmri.pfb>
+Output written on main.pdf (8 pages, 365139 bytes).
 PDF statistics:
- 408 PDF objects out of 1000 (max. 8388607)
- 121 compressed objects within 2 object streams
+ 217 PDF objects out of 1000 (max. 8388607)
+ 97 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 33 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 18 words of extra memory for PDF output out of 10000 (max. 10000000)
 

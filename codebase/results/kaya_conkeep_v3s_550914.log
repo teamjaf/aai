@@ -1,0 +1,346 @@
+=== k026.hpc.uwa.edu.au Fri Dec  4 05:19:31 AWST 2026
+Tesla V100-PCIE-16GB, 16384 MiB
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  30%|██▉       | 59/199 [00:00<00:00, 588.07it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1249.97it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+variant=ll2q lam=1.0 params=177.9M train_feats=12235 steps=1146
+epoch 0 loss 0.1232 dev_auc 1.0000 (247s)
+epoch 1 loss 0.0473 dev_auc 1.0000 (499s)
+epoch 2 loss 0.0285 dev_auc 1.0000 (750s)
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+append to syn_test_id: ['llmlingua2_q_s1', 'llmlingua2_q_s2']
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  41%|████      | 81/199 [00:00<00:00, 804.25it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1541.52it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress syn_test_id            conkeep_ll2q_s1        9.5ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4945.70it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress syn_test_id            conkeep_ll2q_s2        8.9ms/ex
+append to syn_test_ood: ['llmlingua2_q_s1', 'llmlingua2_q_s2']
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5298.63it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress syn_test_ood           conkeep_ll2q_s1        9.2ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5944.54it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress syn_test_ood           conkeep_ll2q_s2        9.3ms/ex
+append to squad_test_constraint: ['llmlingua2_q_s1', 'llmlingua2_q_s2']
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5727.64it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_test_constraint  conkeep_ll2q_s1        9.7ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6928.02it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress squad_test_constraint  conkeep_ll2q_s2        9.4ms/ex
+append to condaqa_test: ['llmlingua2_q_s1', 'llmlingua2_q_s2']
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6111.95it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress condaqa_test           conkeep_ll2q_s1        9.1ms/ex
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8148.33it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+compress condaqa_test           conkeep_ll2q_s2        9.1ms/ex
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<02:48,  2.00it/s]Loading weights:  19%|█▊        | 63/338 [00:00<00:02, 128.03it/s]Loading weights:  27%|██▋       | 90/338 [00:00<00:01, 125.54it/s]Loading weights:  33%|███▎      | 111/338 [00:00<00:01, 141.79it/s]Loading weights:  39%|███▉      | 133/338 [00:01<00:01, 158.88it/s]Loading weights:  46%|████▌     | 154/338 [00:01<00:01, 149.75it/s]Loading weights:  51%|█████     | 173/338 [00:01<00:01, 139.42it/s]Loading weights:  58%|█████▊    | 195/338 [00:01<00:01, 139.28it/s]Loading weights:  64%|██████▍   | 217/338 [00:01<00:00, 156.22it/s]Loading weights:  70%|██████▉   | 235/338 [00:01<00:00, 142.35it/s]Loading weights:  75%|███████▌  | 255/338 [00:01<00:00, 136.01it/s]Loading weights:  81%|████████▏ | 275/338 [00:02<00:00, 147.61it/s]Loading weights:  86%|████████▌ | 291/338 [00:02<00:00, 141.08it/s]Loading weights:  91%|█████████ | 306/338 [00:02<00:00, 133.05it/s]Loading weights:  97%|█████████▋| 327/338 [00:02<00:00, 149.26it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 136.28it/s]
+read syn_test_id: 55800 rows, 4443 unique new prompts
+  syn_test_id 1024/4443 (10s)
+  syn_test_id 2048/4443 (21s)
+  syn_test_id 3072/4443 (32s)
+  syn_test_id 4096/4443 (44s)
+  syn_test_id 4443/4443 (49s)
+syn_test_id            full                   r=1.00 acc=0.700 crr=1.000
+syn_test_id            truncate               r=0.20 acc=0.382 crr=0.194
+syn_test_id            random                 r=0.20 acc=0.325 crr=0.191
+syn_test_id            bm25                   r=0.20 acc=0.748 crr=0.949
+syn_test_id            selective_context      r=0.20 acc=0.302 crr=0.162
+syn_test_id            llmlingua2             r=0.20 acc=0.385 crr=0.245
+syn_test_id            conkeep_base_s0        r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_base+span_s0       r=0.20 acc=0.735 crr=1.000
+syn_test_id            conkeep_full_s0        r=0.20 acc=0.740 crr=1.000
+syn_test_id            abl_full-span_s0       r=0.20 acc=0.737 crr=1.000
+syn_test_id            llmlingua2_ft_s0       r=0.20 acc=0.700 crr=0.943
+syn_test_id            abl_noemb_s0           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s0        r=0.20 acc=0.713 crr=1.000
+syn_test_id            conkeep_base_s1        r=0.20 acc=0.730 crr=1.000
+syn_test_id            abl_base+span_s1       r=0.20 acc=0.728 crr=1.000
+syn_test_id            conkeep_full_s1        r=0.20 acc=0.733 crr=1.000
+syn_test_id            abl_full-span_s1       r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_noemb_s1           r=0.20 acc=0.737 crr=1.000
+syn_test_id            abl_noweight_s1        r=0.20 acc=0.745 crr=1.000
+syn_test_id            conkeep_base_s2        r=0.20 acc=0.735 crr=1.000
+syn_test_id            abl_base+span_s2       r=0.20 acc=0.740 crr=1.000
+syn_test_id            conkeep_full_s2        r=0.20 acc=0.742 crr=1.000
+syn_test_id            abl_full-span_s2       r=0.20 acc=0.732 crr=1.000
+syn_test_id            abl_noemb_s2           r=0.20 acc=0.743 crr=1.000
+syn_test_id            abl_noweight_s2        r=0.20 acc=0.750 crr=1.000
+syn_test_id            bm25_tags              r=0.20 acc=0.588 crr=1.000
+syn_test_id            longllmlingua          r=0.20 acc=0.350 crr=0.453
+syn_test_id            llmlingua2_q_s0        r=0.20 acc=0.752 crr=1.000
+syn_test_id            llmlingua2_q_s1        r=0.20 acc=0.733 crr=1.000
+syn_test_id            llmlingua2_q_s2        r=0.20 acc=0.752 crr=1.000
+read syn_test_ood: 55800 rows, 4163 unique new prompts
+  syn_test_ood 1024/4163 (10s)
+  syn_test_ood 2048/4163 (21s)
+  syn_test_ood 3072/4163 (33s)
+  syn_test_ood 4096/4163 (47s)
+  syn_test_ood 4163/4163 (48s)
+syn_test_ood           full                   r=1.00 acc=0.673 crr=1.000
+syn_test_ood           truncate               r=0.20 acc=0.382 crr=0.181
+syn_test_ood           random                 r=0.20 acc=0.337 crr=0.200
+syn_test_ood           bm25                   r=0.20 acc=0.750 crr=0.931
+syn_test_ood           selective_context      r=0.20 acc=0.313 crr=0.183
+syn_test_ood           llmlingua2             r=0.20 acc=0.400 crr=0.240
+syn_test_ood           conkeep_base_s0        r=0.20 acc=0.757 crr=0.994
+syn_test_ood           abl_base+span_s0       r=0.20 acc=0.763 crr=0.999
+syn_test_ood           conkeep_full_s0        r=0.20 acc=0.760 crr=1.000
+syn_test_ood           abl_full-span_s0       r=0.20 acc=0.755 crr=0.997
+syn_test_ood           llmlingua2_ft_s0       r=0.20 acc=0.675 crr=0.870
+syn_test_ood           abl_noemb_s0           r=0.20 acc=0.757 crr=1.000
+syn_test_ood           abl_noweight_s0        r=0.20 acc=0.767 crr=0.999
+syn_test_ood           conkeep_base_s1        r=0.20 acc=0.760 crr=0.997
+syn_test_ood           abl_base+span_s1       r=0.20 acc=0.773 crr=0.999
+syn_test_ood           conkeep_full_s1        r=0.20 acc=0.778 crr=0.999
+syn_test_ood           abl_full-span_s1       r=0.20 acc=0.777 crr=0.998
+syn_test_ood           abl_noemb_s1           r=0.20 acc=0.787 crr=1.000
+syn_test_ood           abl_noweight_s1        r=0.20 acc=0.783 crr=1.000
+syn_test_ood           conkeep_base_s2        r=0.20 acc=0.783 crr=0.996
+syn_test_ood           abl_base+span_s2       r=0.20 acc=0.777 crr=0.997
+syn_test_ood           conkeep_full_s2        r=0.20 acc=0.783 crr=0.997
+syn_test_ood           abl_full-span_s2       r=0.20 acc=0.773 crr=0.996
+syn_test_ood           abl_noemb_s2           r=0.20 acc=0.785 crr=0.998
+syn_test_ood           abl_noweight_s2        r=0.20 acc=0.772 crr=0.998
+syn_test_ood           bm25_tags              r=0.20 acc=0.603 crr=1.000
+syn_test_ood           longllmlingua          r=0.20 acc=0.305 crr=0.403
+syn_test_ood           llmlingua2_q_s0        r=0.20 acc=0.780 crr=0.991
+syn_test_ood           llmlingua2_q_s1        r=0.20 acc=0.782 crr=0.991
+syn_test_ood           llmlingua2_q_s2        r=0.20 acc=0.778 crr=0.994
+read squad_test_constraint: 55800 rows, 4106 unique new prompts
+  squad_test_constraint 1024/4106 (18s)
+  squad_test_constraint 2048/4106 (36s)
+  squad_test_constraint 3072/4106 (57s)
+  squad_test_constraint 4096/4106 (91s)
+  squad_test_constraint 4106/4106 (91s)
+squad_test_constraint  full                   r=1.00 acc=0.778 crr=1.000
+squad_test_constraint  truncate               r=0.20 acc=0.262 crr=0.264
+squad_test_constraint  random                 r=0.20 acc=0.153 crr=0.193
+squad_test_constraint  bm25                   r=0.20 acc=0.378 crr=0.401
+squad_test_constraint  selective_context      r=0.20 acc=0.253 crr=0.265
+squad_test_constraint  llmlingua2             r=0.20 acc=0.318 crr=0.360
+squad_test_constraint  conkeep_base_s0        r=0.20 acc=0.642 crr=0.803
+squad_test_constraint  abl_base+span_s0       r=0.20 acc=0.658 crr=0.833
+squad_test_constraint  conkeep_full_s0        r=0.20 acc=0.642 crr=0.847
+squad_test_constraint  abl_full-span_s0       r=0.20 acc=0.633 crr=0.818
+squad_test_constraint  llmlingua2_ft_s0       r=0.20 acc=0.302 crr=0.397
+squad_test_constraint  abl_noemb_s0           r=0.20 acc=0.637 crr=0.841
+squad_test_constraint  abl_noweight_s0        r=0.20 acc=0.632 crr=0.826
+squad_test_constraint  conkeep_base_s1        r=0.20 acc=0.638 crr=0.806
+squad_test_constraint  abl_base+span_s1       r=0.20 acc=0.628 crr=0.833
+squad_test_constraint  conkeep_full_s1        r=0.20 acc=0.647 crr=0.834
+squad_test_constraint  abl_full-span_s1       r=0.20 acc=0.647 crr=0.802
+squad_test_constraint  abl_noemb_s1           r=0.20 acc=0.640 crr=0.828
+squad_test_constraint  abl_noweight_s1        r=0.20 acc=0.632 crr=0.830
+squad_test_constraint  conkeep_base_s2        r=0.20 acc=0.650 crr=0.819
+squad_test_constraint  abl_base+span_s2       r=0.20 acc=0.655 crr=0.853
+squad_test_constraint  conkeep_full_s2        r=0.20 acc=0.663 crr=0.866
+squad_test_constraint  abl_full-span_s2       r=0.20 acc=0.665 crr=0.837
+squad_test_constraint  abl_noemb_s2           r=0.20 acc=0.658 crr=0.856
+squad_test_constraint  abl_noweight_s2        r=0.20 acc=0.653 crr=0.845
+squad_test_constraint  bm25_tags              r=0.20 acc=0.467 crr=0.990
+squad_test_constraint  longllmlingua          r=0.20 acc=0.230 crr=0.317
+squad_test_constraint  llmlingua2_q_s0        r=0.20 acc=0.677 crr=0.849
+squad_test_constraint  llmlingua2_q_s1        r=0.20 acc=0.668 crr=0.854
+squad_test_constraint  llmlingua2_q_s2        r=0.20 acc=0.667 crr=0.843
+read condaqa_test: 52173 rows, 3934 unique new prompts
+  condaqa_test 1024/3934 (8s)
+  condaqa_test 2048/3934 (18s)
+  condaqa_test 3072/3934 (29s)
+  condaqa_test 3934/3934 (40s)
+condaqa_test           full                   r=1.00 acc=0.679 crr=1.000
+condaqa_test           truncate               r=0.20 acc=0.585 crr=0.163
+condaqa_test           random                 r=0.20 acc=0.576 crr=0.189
+condaqa_test           bm25                   r=0.20 acc=0.635 crr=0.351
+condaqa_test           selective_context      r=0.20 acc=0.565 crr=0.336
+condaqa_test           llmlingua2             r=0.20 acc=0.594 crr=0.322
+condaqa_test           conkeep_base_s0        r=0.20 acc=0.643 crr=0.667
+condaqa_test           abl_base+span_s0       r=0.20 acc=0.649 crr=0.672
+condaqa_test           conkeep_full_s0        r=0.20 acc=0.640 crr=0.663
+condaqa_test           abl_full-span_s0       r=0.20 acc=0.645 crr=0.654
+condaqa_test           llmlingua2_ft_s0       r=0.20 acc=0.608 crr=0.280
+condaqa_test           abl_noemb_s0           r=0.20 acc=0.654 crr=0.647
+condaqa_test           abl_noweight_s0        r=0.20 acc=0.661 crr=0.667
+condaqa_test           conkeep_base_s1        r=0.20 acc=0.660 crr=0.641
+condaqa_test           abl_base+span_s1       r=0.20 acc=0.656 crr=0.661
+condaqa_test           conkeep_full_s1        r=0.20 acc=0.665 crr=0.659
+condaqa_test           abl_full-span_s1       r=0.20 acc=0.643 crr=0.644
+condaqa_test           abl_noemb_s1           r=0.20 acc=0.640 crr=0.645
+condaqa_test           abl_noweight_s1        r=0.20 acc=0.665 crr=0.630
+condaqa_test           conkeep_base_s2        r=0.20 acc=0.665 crr=0.665
+condaqa_test           abl_base+span_s2       r=0.20 acc=0.661 crr=0.684
+condaqa_test           conkeep_full_s2        r=0.20 acc=0.661 crr=0.690
+condaqa_test           abl_full-span_s2       r=0.20 acc=0.658 crr=0.673
+condaqa_test           abl_noemb_s2           r=0.20 acc=0.668 crr=0.698
+condaqa_test           abl_noweight_s2        r=0.20 acc=0.658 crr=0.685
+condaqa_test           bm25_tags              r=0.20 acc=0.624 crr=0.521
+condaqa_test           longllmlingua          r=0.20 acc=0.576 crr=0.363
+condaqa_test           llmlingua2_q_s0        r=0.20 acc=0.640 crr=0.720
+condaqa_test           llmlingua2_q_s1        r=0.20 acc=0.647 crr=0.730
+condaqa_test           llmlingua2_q_s2        r=0.20 acc=0.636 crr=0.742
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Error processing line 1 of /scratch/pmc122/jhossain/conkeep/env/lib/python3.12/site-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 206, in addpackage
+    File "<string>", line 1, in <module>
+  AttributeError: module '_distutils_hack' has no attribute 'add_shim'
+
+Remainder of file ignored
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<03:14,  2.22it/s]Loading weights:   1%|          | 4/434 [00:00<00:50,  8.45it/s]Loading weights:   3%|▎         | 11/434 [00:00<00:19, 22.03it/s]Loading weights:   4%|▎         | 16/434 [00:00<00:14, 28.51it/s]Loading weights:   5%|▌         | 23/434 [00:00<00:10, 38.19it/s]Loading weights:   6%|▋         | 28/434 [00:01<00:09, 40.73it/s]Loading weights:   9%|▊         | 37/434 [00:01<00:07, 52.91it/s]Loading weights:  10%|▉         | 43/434 [00:01<00:07, 50.76it/s]Loading weights:  12%|█▏        | 51/434 [00:01<00:06, 58.19it/s]Loading weights:  13%|█▎        | 58/434 [00:01<00:06, 57.73it/s]Loading weights:  15%|█▍        | 65/434 [00:01<00:07, 50.70it/s]Loading weights:  17%|█▋        | 75/434 [00:01<00:05, 60.97it/s]Loading weights:  19%|█▉        | 82/434 [00:01<00:05, 59.94it/s]Loading weights:  21%|██        | 89/434 [00:02<00:06, 54.47it/s]Loading weights:  23%|██▎       | 100/434 [00:02<00:05, 63.27it/s]Loading weights:  26%|██▌       | 111/434 [00:02<00:04, 67.20it/s]Loading weights:  27%|██▋       | 118/434 [00:02<00:04, 65.56it/s]Loading weights:  29%|██▉       | 125/434 [00:02<00:05, 55.62it/s]Loading weights:  31%|███       | 135/434 [00:02<00:04, 62.83it/s]Loading weights:  33%|███▎      | 142/434 [00:02<00:04, 61.57it/s]Loading weights:  34%|███▍      | 149/434 [00:03<00:05, 53.18it/s]Loading weights:  37%|███▋      | 159/434 [00:03<00:04, 61.32it/s]Loading weights:  38%|███▊      | 166/434 [00:03<00:04, 61.65it/s]Loading weights:  40%|███▉      | 173/434 [00:03<00:04, 53.52it/s]Loading weights:  42%|████▏     | 184/434 [00:03<00:04, 61.13it/s]Loading weights:  44%|████▍     | 191/434 [00:03<00:04, 59.11it/s]Loading weights:  46%|████▌     | 198/434 [00:03<00:04, 57.68it/s]Loading weights:  48%|████▊     | 207/434 [00:03<00:03, 64.98it/s]Loading weights:  49%|████▉     | 214/434 [00:04<00:03, 65.72it/s]Loading weights:  51%|█████     | 221/434 [00:04<00:03, 55.91it/s]Loading weights:  53%|█████▎    | 232/434 [00:04<00:03, 66.85it/s]Loading weights:  55%|█████▌    | 240/434 [00:04<00:02, 69.26it/s]Loading weights:  57%|█████▋    | 248/434 [00:04<00:02, 65.39it/s]Loading weights:  59%|█████▉    | 256/434 [00:04<00:02, 62.61it/s]Loading weights:  62%|██████▏   | 267/434 [00:04<00:02, 67.22it/s]Loading weights:  63%|██████▎   | 274/434 [00:04<00:02, 64.69it/s]Loading weights:  65%|██████▍   | 281/434 [00:05<00:02, 55.63it/s]Loading weights:  67%|██████▋   | 292/434 [00:05<00:02, 63.22it/s]Loading weights:  69%|██████▉   | 299/434 [00:05<00:02, 63.65it/s]Loading weights:  71%|███████   | 306/434 [00:05<00:02, 61.85it/s]Loading weights:  73%|███████▎  | 315/434 [00:05<00:01, 65.85it/s]Loading weights:  74%|███████▍  | 322/434 [00:05<00:01, 66.15it/s]Loading weights:  76%|███████▌  | 329/434 [00:05<00:01, 58.61it/s]Loading weights:  78%|███████▊  | 339/434 [00:06<00:01, 68.28it/s]Loading weights:  80%|███████▉  | 347/434 [00:06<00:01, 63.02it/s]Loading weights:  82%|████████▏ | 354/434 [00:06<00:01, 59.85it/s]Loading weights:  84%|████████▍ | 364/434 [00:06<00:01, 66.69it/s]Loading weights:  85%|████████▌ | 371/434 [00:06<00:00, 67.28it/s]Loading weights:  87%|████████▋ | 378/434 [00:06<00:00, 61.12it/s]Loading weights:  89%|████████▉ | 388/434 [00:06<00:00, 66.26it/s]Loading weights:  91%|█████████ | 395/434 [00:06<00:00, 65.73it/s]Loading weights:  93%|█████████▎| 402/434 [00:07<00:00, 60.51it/s]Loading weights:  95%|█████████▍| 411/434 [00:07<00:00, 66.03it/s]Loading weights:  96%|█████████▋| 418/434 [00:07<00:00, 61.67it/s]Loading weights:  98%|█████████▊| 425/434 [00:07<00:00, 53.30it/s]Loading weights: 100%|██████████| 434/434 [00:07<00:00, 57.61it/s]
+qwen3b syn_test_id            llmlingua2_q_s1        r=0.10 acc=0.787
+qwen3b syn_test_id            llmlingua2_q_s1        r=0.20 acc=0.797
+qwen3b syn_test_id            llmlingua2_q_s2        r=0.10 acc=0.802
+qwen3b syn_test_id            llmlingua2_q_s2        r=0.20 acc=0.790
+qwen3b syn_test_ood           llmlingua2_q_s1        r=0.10 acc=0.772
+qwen3b syn_test_ood           llmlingua2_q_s1        r=0.20 acc=0.813
+qwen3b syn_test_ood           llmlingua2_q_s2        r=0.10 acc=0.748
+qwen3b syn_test_ood           llmlingua2_q_s2        r=0.20 acc=0.798
+qwen3b squad_test_constraint  llmlingua2_q_s1        r=0.10 acc=0.493
+qwen3b squad_test_constraint  llmlingua2_q_s1        r=0.20 acc=0.698
+qwen3b squad_test_constraint  llmlingua2_q_s2        r=0.10 acc=0.480
+qwen3b squad_test_constraint  llmlingua2_q_s2        r=0.20 acc=0.673
+qwen3b condaqa_test           llmlingua2_q_s1        r=0.10 acc=0.620
+qwen3b condaqa_test           llmlingua2_q_s1        r=0.20 acc=0.649
+qwen3b condaqa_test           llmlingua2_q_s2        r=0.10 acc=0.611
+qwen3b condaqa_test           llmlingua2_q_s2        r=0.20 acc=0.642
+KAYA_V3S_DONE Fri Dec  4 05:42:53 AWST 2026

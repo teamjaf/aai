@@ -1,5 +1,11 @@
-\begin{thebibliography}{24}
+\begin{thebibliography}{25}
 \providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Abdin et~al.(2024)}]{abdin2024phi3}
+Abdin, M.; et~al. 2024.
+\newblock Phi-3 Technical Report: A Highly Capable Language Model Locally on
+  Your Phone.
+\newblock \emph{arXiv preprint arXiv:2404.14219}.
 
 \bibitem[{Cheng et~al.(2024)Cheng, Wang, Zhang, Ge, Chen, Wei, Zhang, and
   Zhao}]{cheng2024xrag}

@@ -11,22 +11,32 @@ Method & $r{=}0.1$ & $r{=}0.2$ & $r{=}0.1$ & $r{=}0.2$ \\
 \multicolumn{5}{l}{\textit{Reader: Qwen2.5-1.5B}} \\
 Full context & \multicolumn{2}{c}{70.8} & \multicolumn{2}{c}{57.5} \\
 LLMLingua-2 (retr.) & 43.4 & 57.1 & 28.7 & 52.2 \\
+LLMLingua-2 (retr., +q) & 65.7 & 70.9 & 61.4 & 64.0 \\
 ConKeep-base & 64.4 & 70.0 & 61.6 & 61.8 \\
 ConKeep & 65.0 & 70.5 & 62.2 & 63.3 \\
 \midrule
 \multicolumn{5}{l}{\textit{Reader: Qwen2.5-3B (4-bit)}} \\
 Full context & \multicolumn{2}{c}{75.1} & \multicolumn{2}{c}{54.8} \\
 LLMLingua-2 (retr.) & 46.0 & 59.4 & 29.5 & 55.5 \\
+LLMLingua-2 (retr., +q) & 66.4 & 73.0 & 61.5 & 60.8 \\
 ConKeep-base & 65.1 & 71.8 & 60.8 & 60.5 \\
 ConKeep & 66.4 & 71.6 & 61.8 & 61.3 \\
 \midrule
 \multicolumn{5}{l}{\textit{Reader: Qwen2.5-7B (4-bit)}} \\
 Full context & \multicolumn{2}{c}{81.8} & \multicolumn{2}{c}{62.5} \\
 LLMLingua-2 (retr.) & -- & 63.6 & -- & 61.2 \\
+LLMLingua-2 (retr., +q) & -- & 78.5 & -- & 66.2 \\
 ConKeep-base & -- & 76.7 & -- & 65.7 \\
 ConKeep & -- & 76.4 & -- & 65.0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Reader: Phi-3.5-mini (3.8B)}} \\
+Full context & \multicolumn{2}{c}{80.9} & \multicolumn{2}{c}{64.5} \\
+LLMLingua-2 (retr.) & 45.2 & 60.7 & 32.7 & 59.0 \\
+LLMLingua-2 (retr., +q) & 71.3 & 77.9 & 68.3 & 69.8 \\
+ConKeep-base & 68.6 & 75.6 & 68.5 & 66.7 \\
+ConKeep & 69.9 & 76.2 & 69.0 & 67.3 \\
 \bottomrule
 \end{tabular}
-\caption{Effect of reader size. All readers see exactly the same compressed contexts. Mean acc.: accuracy averaged over the four test sets; pair acc.: minimal-pair accuracy averaged over Syn-ID and Syn-OOD. 1.5B and 3B: 3 compressor seeds; 7B: seed 0.}
+\caption{Effect of reader size. All readers see exactly the same compressed contexts. Mean acc.: accuracy averaged over the four test sets; pair acc.: minimal-pair accuracy averaged over Syn-ID and Syn-OOD. 1.5B reader: learned compressors averaged over 3 seeds (retrained LLMLingua-2: seed 0); other readers: seed-0 compressors. 7B: $r{=}0.2$ only.}
 \label{tab:readers}
 \end{table}
