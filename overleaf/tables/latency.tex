@@ -15,6 +15,6 @@ LLMLingua-2 (retr., +q) & 708 & 43 & 69 & 115 & 211 & 3.61 & 4.47\\
 \textsc{ConKeep} & 56 & 43 & 52 & 117 & 195 & 3.60 & 4.45\\
 \bottomrule
 \end{tabular}}
-\caption{Latency and memory per query on the V100 at $r{=}0.2$, Qwen2.5-1.5B reader, seed-0 compressors. Short: the 600 questions of Table~\ref{tab:efficiency} (234 prompt tokens with the full context); long: 300 SQuAD-C-Long questions (1,186 tokens). Weights: compressor weights in fp32. TTFT: compression on the GPU plus one reader forward pass over the prompt (batch 1). Latency: compression plus answer generation, batch 1. Peak: reader peak GPU memory at batch 32 (the compressor is unloaded).}
+\caption{Latency and memory per query (V100, $r{=}0.2$, seed 0). Short: setting of Table~\ref{tab:efficiency}; long: SQuAD-C-Long (1,186 tokens). Weights: compressor, fp32. TTFT: GPU compression plus one reader forward pass; latency: compression plus generation (both batch 1). Peak: reader GPU memory at batch 32.}
 \label{tab:latency}
 \end{table}

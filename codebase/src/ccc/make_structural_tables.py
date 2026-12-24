@@ -39,11 +39,9 @@ def cpi_table(out):
             lines.append(r"\midrule")
         lines.append(label + " & " + " & ".join(cells) + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}}",
-              r"\caption{Word-level vs.\ constraint-level preservation (\%), averaged over the four test sets. "
-              r"CRR: needed constraint words kept. CPI: needed constraints kept whole, weighted by the share of "
-              r"their scope (gold words of the same sentence) kept; CPI$_s$: whole constraint and whole scope kept. "
-              r"ICS: irrelevant constraint spans kept whole (lower is better). Rows with three seeds give the mean "
-              r"(seed std $\le$0.8 for CPI and CPI$_s$, $\le$1.7 for ICS).}",
+              r"\caption{Word-level (CRR) vs.\ constraint-level (CPI, strict CPI$_s$) preservation and irrelevant "
+              r"constraint survival (ICS, lower is better), in \%, averaged over the four test sets; 3-seed means "
+              r"(seed std $\le$0.8 for CPI, $\le$1.7 for ICS).}",
               r"\label{tab:cpi}", r"\end{table}"]
     open(os.path.join(out, "cpi.tex"), "w").write("\n".join(lines) + "\n")
 
@@ -76,12 +74,10 @@ def latency_table(out):
         wcell = "--" if w is None else f"{w:.0f}"
         lines.append(f"{label} & {wcell} & " + " & ".join(c) + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}}",
-              r"\caption{Latency and memory per query on the V100 at $r{=}0.2$, Qwen2.5-1.5B reader, seed-0 "
-              r"compressors. Short: the 600 questions of Table~\ref{tab:efficiency} (234 prompt tokens with the full "
-              r"context); long: 300 SQuAD-C-Long questions (1,186 tokens). Weights: compressor weights in fp32. "
-              r"TTFT: compression on the GPU plus one reader forward pass over the prompt (batch 1). Latency: "
-              r"compression plus answer generation, batch 1. Peak: reader peak GPU memory at batch 32 "
-              r"(the compressor is unloaded).}",
+              r"\caption{Latency and memory per query (V100, $r{=}0.2$, seed 0). Short: setting of "
+              r"Table~\ref{tab:efficiency}; long: SQuAD-C-Long (1,186 tokens). Weights: compressor, fp32. TTFT: "
+              r"GPU compression plus one reader forward pass; latency: compression plus generation (both batch 1). "
+              r"Peak: reader GPU memory at batch 32.}",
               r"\label{tab:latency}", r"\end{table}"]
     open(os.path.join(out, "latency.tex"), "w").write("\n".join(lines) + "\n")
     for tag in ("short", "long"):
