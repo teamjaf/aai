@@ -12,6 +12,9 @@ import numpy as np
 import pandas as pd
 
 matplotlib.use("Agg")
+# AAAI rejects PDFs with Type 3 fonts: embed TrueType (Type 42) instead
+matplotlib.rcParams["pdf.fonttype"] = 42
+matplotlib.rcParams["ps.fonttype"] = 42
 import matplotlib.pyplot as plt
 
 SETS = [("syn_test_id", "Syn-ID"), ("syn_test_ood", "Syn-OOD"), ("squad_test_constraint", "SQuAD-C"),

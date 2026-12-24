@@ -12,7 +12,7 @@ Method & (MB) & short & long & short & long & short & long\\
 Full context & -- & 36 & 133 & 118 & 274 & 4.51 & 8.08\\
 BM25 sentences & 0 & 35 & 35 & 109 & 173 & 3.59 & 4.29\\
 LLMLingua-2 (retr., +q) & 708 & 43 & 69 & 115 & 211 & 3.61 & 4.47\\
-\textsc{ConKeep} & 56 & 43 & 52 & 117 & 195 & 3.60 & 4.45\\
+ConKeep & 56 & 43 & 52 & 117 & 195 & 3.60 & 4.45\\
 \bottomrule
 \end{tabular}}
 \caption{Latency and memory per query (V100, $r{=}0.2$, seed 0). Short: setting of Table~\ref{tab:efficiency}; long: SQuAD-C-Long (1,186 tokens). Weights: compressor, fp32. TTFT: GPU compression plus one reader forward pass; latency: compression plus generation (both batch 1). Peak: reader GPU memory at batch 32.}

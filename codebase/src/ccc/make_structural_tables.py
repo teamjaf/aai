@@ -14,7 +14,7 @@ ROWS = [("bm25", "BM25 sentences"), ("bm25_tags", "BM25 + constraint spans"),
         ("llmlingua2", "LLMLingua-2 (public)"), ("llmlingua2_ft_s0", "LLMLingua-2 (retrained)"),
         ("llmlingua2_q", "LLMLingua-2 (retr., +q)"), ("conkeep_base", "ConKeep-base"),
         ("abl_base+span", "\\quad + span decoding"), ("abl_noweight", "ConKeep $-$ weighted loss"),
-        ("conkeep_full", "\\textsc{ConKeep}")]
+        ("conkeep_full", "ConKeep")]
 METRICS = ["crr", "cpi", "cpi_strict", "ics"]
 
 
@@ -53,7 +53,7 @@ def latency_table(out):
             eff[(tag, r["method"])] = {k: float(v) for k, v in r.items() if k not in ("method", "sets")}
     rows = [("full", "Full context", None), ("bm25", "BM25 sentences", 0),
             ("llmlingua2_q_s0", "LLMLingua-2 (retr., +q)", 177e6 * 4 / 1e6),
-            ("conkeep_full_s0", "\\textsc{ConKeep}", 14e6 * 4 / 1e6)]
+            ("conkeep_full_s0", "ConKeep", 14e6 * 4 / 1e6)]
     lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3pt}",
              r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{lrrrrrrr}", r"\toprule",
              r" & Weights & \multicolumn{2}{c}{TTFT (ms)} & \multicolumn{2}{c}{Latency (ms)} & \multicolumn{2}{c}{Peak (GB)}\\",
