@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{$r{=}0.1$} & \multicolumn{4}{c}{$r{=}0.2$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Method & CRR & CPI & CPI$_s$ & ICS$\downarrow$ & CRR & CPI & CPI$_s$ & ICS$\downarrow$\\
+\midrule
+BM25 sentences & 28.0 & 22.6 & 20.1 & 6.5 & 65.8 & 61.9 & 60.1 & 12.0\\
+BM25 + constraint spans & 82.3 & 11.3 & 0.5 & 71.0 & 87.8 & 42.4 & 13.8 & 98.1\\
+LLMLingua-2 (public) & 16.0 & 0.7 & 0.0 & 4.8 & 29.2 & 3.0 & 0.0 & 11.3\\
+LLMLingua-2 (retrained) & 43.1 & 26.5 & 17.9 & 9.5 & 62.3 & 49.7 & 41.5 & 20.7\\
+LLMLingua-2 (retr., +q) & 76.0 & 55.4 & 40.8 & 1.8 & 89.3 & 76.1 & 63.2 & 8.4\\
+ConKeep-base & 73.5 & 54.6 & 41.4 & 2.5 & 86.6 & 74.4 & 63.0 & 11.9\\
+\quad + span decoding & 76.3 & 62.3 & 43.7 & 4.7 & 87.8 & 79.9 & 65.6 & 20.7\\
+ConKeep $-$ weighted loss & 75.8 & 62.1 & 43.9 & 4.7 & 87.3 & 79.5 & 65.4 & 21.0\\
+\midrule
+\textsc{ConKeep} & 76.8 & 62.7 & 43.8 & 3.9 & 88.0 & 80.0 & 65.9 & 17.2\\
+\bottomrule
+\end{tabular}}
+\caption{Word-level vs.\ constraint-level preservation (\%), averaged over the four test sets. CRR: needed constraint words kept. CPI: needed constraints kept whole, weighted by the share of their scope (gold words of the same sentence) kept; CPI$_s$: whole constraint and whole scope kept. ICS: irrelevant constraint spans kept whole (lower is better). Rows with three seeds give the mean (seed std $\le$0.8 for CPI and CPI$_s$, $\le$1.7 for ICS).}
+\label{tab:cpi}
+\end{table}

@@ -23,7 +23,7 @@
 
 \newcommand{\method}{\textsc{ConKeep}}
 
-\title{Don't Drop the \textit{Not}: What a 14M-Parameter Context Compressor\\Keeps, and What It Costs}
+\title{Semantic Constraint-Preserving Context Compression\\for Large Language Models}
 \author{
     Anonymous Submission
 }
@@ -36,7 +36,7 @@
 \maketitle
 
 \begin{abstract}
-Context compression reduces the computational cost of language models, but can also remove important words that change the meaning of a passage. Removing words such as \textit{not} and \textit{unless} can reverse the meaning of the original text. We introduce \method{}, a lightweight model with 14 million parameters designed to preserve such constraints during compression. Across four datasets, our model achieves 70.5\% average accuracy using only 20\% of the original words, compared to 70.8\% with the full context. Our findings show that access to the question plays a central role in effective compression, while constraint awareness further improves the retention of important information. Compared to retrained LLMLingua-2, \method{} achieves competitive accuracy with approximately 13 times fewer parameters and runs four to six times faster on a CPU. In longer contexts, our model reduces GPU energy consumption by up to 61\% and maximum memory usage by 44\% compared to full-context inference. These results demonstrate the potential of small compression models for efficient language model inference while preserving information relevant to the question.
+Context compression reduces the computational cost of large language models (LLMs), but it can also remove the words that decide what a passage means: dropping \textit{not}, \textit{unless} or a number can reverse a rule. We ask how an LLM context can be compressed under a strict computational budget while preserving the constraints needed for correct reasoning. We introduce \method{}, a 14M-parameter question-aware compressor with a constraint tagger, a constraint-weighted loss and span-protected decoding, and we formulate its budgeted selection and bound its approximation ratio. Across four datasets it reaches 70.5\% average accuracy with 20\% of the words, against 70.8\% with the full context. Beyond word-level retention, we introduce a Constraint Preservation Index (CPI) that credits a constraint only if it survives whole together with the words it applies to. CPI shows that keeping constraint words is not enough: when every constraint word survives but its scope does not, reader accuracy falls from 78.6\% to 61.1\%. Reading the question drives accuracy, while constraint awareness raises CPI by 8 points at the tightest budget. Compared with LLMLingua-2 retrained on the same data, \method{} is competitive with 13 times fewer parameters and is four to six times faster on a CPU. On 1,200-token contexts it cuts V100 energy per query by up to 61\%, time to first token from 133 to 52\,ms and peak reader memory at batch 32 from 8.1 to 4.5\,GB.
 \end{abstract}
 
 \section{Introduction}
@@ -45,36 +45,24 @@ Large language models (LLMs) often rely on extensive context to generate accurat
 
 However, the importance of a word is not always reflected in its apparent informativeness. Consider the statement \textit{``Refunds are \textbf{not} available after \textbf{30} days \textbf{unless} the item is faulty.''} Removing any of the highlighted words changes the conditions under which a refund is permitted. We refer to such elements as \emph{constraints}. The challenge is therefore not simply to reduce the length of the input but to do so without altering its intended meaning.
 
-In this paper we ask whether a very small model can compress context aggressively while keeping constraints, so that a RAG system saves tokens and energy without silently changing the meaning of its evidence. Our contributions are as follows:
+This paper addresses one question: \emph{how can an LLM context be compressed under a strict computational budget while preserving the semantic constraints necessary for correct and trustworthy reasoning?} We study it with a very small compressor, so that a RAG system saves tokens and energy without silently changing the meaning of its evidence. Our contributions are as follows:
 
 \begin{itemize}
-\item \textbf{Constraint-aware compression.} We introduce \method{}, a small compressor with 14 million parameters. It uses the question to guide compression and is designed to preserve constraints. We evaluate the contribution of each component through controlled experiments.
+\item \textbf{Constraint-aware compression.} We introduce \method{}, a small compressor with 14 million parameters. It uses the question to guide compression and is designed to preserve constraints. We state its decoding step as budgeted selection under a span-closure constraint and bound how far the greedy decoder can fall from the optimum. We evaluate each component through controlled experiments.
 
-\item \textbf{Constraint preservation benchmarks.} We develop ConstraintQA-Syn using synthetic policy documents and SQuAD-C using 600 questions from real text. We also introduce the constraint retention rate (CRR) to measure how many constraints survive compression.
+\item \textbf{Constraint preservation benchmarks.} We develop ConstraintQA-Syn using synthetic policy documents and SQuAD-C using 600 questions from real text. We measure word-level retention (CRR) and introduce a constraint-level \textbf{Constraint Preservation Index (CPI)}, which credits a constraint only if it survives whole with its scope, together with a count of irrelevant constraints that survive.
 
-\item \textbf{Computational efficiency.} We measure the cost of both compression and inference on a V100 GPU. Our experiments cover different context lengths and batch sizes. We report energy consumption, CPU latency and peak memory usage while accounting for padding and idle power.
+\item \textbf{Computational efficiency.} We measure the cost of both compression and inference on a V100 GPU. Our experiments cover different context lengths and batch sizes. We report energy, time to first token, end-to-end latency, CPU latency, and compressor and reader memory separately, while accounting for padding and idle power.
 
-\item \textbf{Practical findings.} We show that question awareness is the main driver of accuracy, while constraint awareness improves constraint retention with a smaller effect on accuracy. A 14M-parameter compressor can achieve competitive accuracy against a 177M-parameter model at a substantially lower cost, particularly for longer contexts and CPU-based compression.
+\item \textbf{Practical findings.} We show that question awareness is the main driver of accuracy, while constraint awareness mainly improves constraint-level preservation, with a smaller effect on accuracy. CPI predicts reader accuracy better than word-level retention. A 14M-parameter compressor can achieve competitive accuracy against a 177M-parameter model at a substantially lower cost, particularly for longer contexts and CPU-based compression.
 \end{itemize}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.95cm, text width=2.15cm, fill=black!3},
-  arr/.style={-{Stealth[length=4pt]}, semithick}]
-\node[box] (in) {Question $q$ +\\context words\\$x_1,\dots,x_n$};
-\node[box, right=0.35cm of in] (tag) {\textbf{Constraint tagger}\\(rules, $<$0.1\,ms)\\\textsc{neg exc qty time}};
-\node[box, right=0.35cm of tag] (enc) {\textbf{ELECTRA-small}\\(14M) + type emb.\\$\rightarrow$ keep prob.\ $p_i$};
-\node[box, below=0.45cm of enc] (dec) {\textbf{Span-protected}\\\textbf{decoding}\\budget $k=\mathrm{round}(rn)$};
-\node[box, left=0.35cm of dec] (out) {Compressed context\\(plain text,\\original order)};
-\node[box, left=0.35cm of out] (rd) {Reader LLM\\(Qwen2.5-1.5B)\\$\rightarrow$ answer};
-\draw[arr] (in) -- (tag); \draw[arr] (tag) -- (enc);
-\draw[arr] (enc) -- node[right, font=\tiny] {$p_i$ + spans} (dec);
-\draw[arr] (dec) -- (out); \draw[arr] (out) -- (rd);
-\end{tikzpicture}
-\caption{\method{} pipeline. The tagger marks constraint words and groups them into spans. The encoder reads the question and the context and scores every word, and the decoder keeps the highest-scoring units within the word budget while never splitting a span. Training uses a loss that weights tagged words by $\lambda$.}
+\includegraphics[width=\textwidth]{figures/conkeep_pipeline.pdf}
+\caption{\method{} pipeline, traced on one illustrative example. (1) The input is a question $q$ and context words $x_1,\dots,x_n$. (2) A rule-based tagger marks constraint words (\textsc{neg}, \textsc{exc}, \textsc{qty}, \textsc{time}) and groups them into spans. (3) ELECTRA-small, with a type embedding for each tag, reads the question and the context and gives every word a keep probability $p_i$; bars are coloured by tag. (4) Span-protected decoding keeps the highest-scoring units within the word budget $k=\mathrm{round}(rn)$ and never splits a span, so a low-scoring word inside a span (\textit{mg}) is kept while an untagged word (\textit{doses}) is dropped. (5) The compressed context is plain text in the original word order. (6) A frozen reader LLM (Qwen2.5-1.5B) answers from it. Training uses a loss that weights tagged words by $\lambda$. Example scores are for illustration only.}
 \label{fig:overview}
-\end{figure}
+\end{figure*}
 
 \section{Related Work}
 
@@ -103,20 +91,31 @@ Although context compression reduces the amount of information processed by the 
 We are given a question $q$ and a context made of $n$ words $x=(x_1,\dots,x_n)$. A compressor chooses which words to keep, and it may keep at most $k = \mathrm{round}(rn)$ words, where $r$ is the keep ratio. The reader answers $q$ using only the kept words in their original order. We call a short piece of text a \emph{constraint} when removing it changes what the sentence allows or requires. We consider four types: negations (\textit{not, never, cannot, no}), exceptions (\textit{except, unless, other than, only}), quantities (\textit{at most 5 days, 30\%}) and time limits (\textit{by March 15, within 14 days}).
 
 \paragraph{Constraint tagger:}
-A simple rule-based tagger marks every word with one of five types, namely \textsc{none}, \textsc{neg}, \textsc{exc}, \textsc{qty} or \textsc{time}. It needs less than 0.1\,ms per document. The tagger also groups each cue word together with the words it controls into a short span. A negation cue is grouped with the next word (\textit{not allowed}), and an exception cue is grouped with the next two words. A number is grouped with its modifiers and its unit (\textit{no more than 12 credits}), and a time word is grouped with its date (\textit{by March 15}). The tagger is designed for recall, so it also marks constraints that do not matter for the question, and the learned model decides which ones are relevant.
+A simple rule-based tagger marks every word with one of five types, namely \textsc{none}, \textsc{neg}, \textsc{exc}, \textsc{qty} or \textsc{time}. It needs less than 0.1\,ms per document. The tagger also groups each cue word together with the words it controls into a short span. A negation cue is grouped with the next word (\textit{not allowed}), an exception cue with the next two words, a number with its modifiers and its unit (\textit{at most 5 days}), and a time word with its date (\textit{by March 15}). The tagger scans the text from left to right and a word joins at most one span, so spans never overlap and each word is counted once against the budget. When cues overlap, the earlier cue claims the shared words: \textit{no more than 12 credits} becomes the negation span \textit{no more} and the quantity span \textit{than 12 credits}. These fixed windows only approximate a constraint's scope (see \emph{Where lexical spans fall short} in Section~\ref{sec:results}). The tagger is designed for recall, so it also marks constraints that do not matter for the question, and the learned model decides which ones are relevant.
 
 \paragraph{Encoder:}
 \method{} is built on ELECTRA-small~\citep{clark2020electra}, which has 13.5M parameters. The model reads the question and the context together and gives every context word a keep probability. We make two changes compared with a standard token classifier such as LLMLingua-2. First, we add \textbf{constraint-type embeddings}: we learn one small vector for each tag type and add it to the input embedding of every word with that tag, so the model can see where the constraints are instead of guessing them from rare word forms. Second, we use a \textbf{constraint-weighted loss}. Let $y_i$ be the gold label of word $i$ and $p_i$ its predicted keep probability. The loss is
 \begin{equation}
 \mathcal{L} = \frac{\sum_i w_i\,\mathrm{BCE}(p_i, y_i)}{\sum_i w_i},\ \ w_i = \begin{cases}\lambda & \text{if word } i \text{ is tagged}\\ 1 & \text{otherwise,}\end{cases}
 \end{equation}
-and we set $\lambda=3$. Mistakes on constraint words therefore cost more than mistakes on other words. This works in both directions: the model is pushed to keep the constraints that matter for the question and also to drop the constraints that talk about other people or other rules.
+and we set $\lambda=3$. Mistakes on constraint words therefore cost more than mistakes on other words. This works in both directions: the model is pushed to keep the constraints that matter for the question and also to drop the constraints that talk about other people or other rules. The loss weights all tagged words alike and scores each word on its own, so it is only a word-level surrogate for preserving whole constraints; Section~\ref{sec:results} measures what it contributes.
 
 \paragraph{Span-protected decoding:}
-Finally, we make sure that a constraint is never cut in half when the model selects words (Algorithm~\ref{alg:decode}). We treat each constraint span as one unit and give it the score of its most confident word. Every other word is a unit on its own. We then add units in order of their scores for as long as they fit in the budget $k$. A confident cue such as \textit{not} brings its whole span with it, and the output can never contain \textit{allowed} without \textit{not}.
+Finally, we make sure that a constraint is never cut in half when words are selected. Let $\mathcal{U}$ partition the words into \emph{units}: each tagger span is one unit and every other word is a unit on its own. A keep mask is feasible if it keeps or drops each unit as a whole and keeps at most $k$ words. The selection we would like to make is
+\begin{equation}
+\max_{\mathcal{K}\subseteq\mathcal{U}}\ \sum_{u\in\mathcal{K}} v(u)\ \ \text{s.t.}\ \sum_{u\in\mathcal{K}}|u|\le k,\qquad v(u)=\sum_{i\in u}p_i,
+\label{eq:obj}
+\end{equation}
+a 0/1 knapsack problem. Algorithm~\ref{alg:decode} solves it greedily: it ranks units by $\sigma(u)=\max_{i\in u}p_i$ and adds them while they fit. Ranking by the maximum is deliberate. The encoder is usually confident about a cue such as \textit{not} but not about the common word it governs, and a span is needed whenever its cue is needed, so a confident cue brings its whole span with it and the output can never contain \textit{allowed} without \textit{not}. The price is that one confident word can carry weak neighbours: with $k=3$, a span scored $(0.99, 0.10, 0.10)$ is preferred to three single words scored $0.85$ each, although these have the larger total (2.55 against 1.19). The loss is bounded:
+
+\noindent\textbf{Proposition 1.} Let $L$ be the length of the longest span and $k>L$. Algorithm~\ref{alg:decode} returns a feasible mask whose value in Eq.~\eqref{eq:obj} is at least $\frac{1-L/k}{L+1}$ times the optimum.
+
+\noindent\textit{Proof sketch.} If no unit is skipped, every unit fits and the result is optimal. Otherwise let $t$ be the first skipped unit and $P$ the units taken before it; they hold more than $k-L$ words. Every unit outside $P$ has $\sigma\le\sigma(t)$, so the optimum is at most $v(P)+k\,\sigma(t)$. Each unit in $P$ has value at least $\sigma(t)$ and at most $L$ words, so $v(P)\ge(k-L)\,\sigma(t)/L$. Combining the two inequalities gives the bound. \hfill$\square$
+
+The bound is tight up to a factor $(L{+}1)/L$: if each span has one word scored 1 and $L{-}1$ words scored 0, and all other words score just below 1, the greedy keeps $k/L$ spans where the optimum keeps $k$ single words. Our tagger gives $L=5$. Ranking units by $v(u)/|u|$ instead would lose at most one unit's value ($\le L$) by the standard knapsack argument, but would let a weak head word veto a confident cue; we have not compared the two orders empirically.
 
 \begin{algorithm}[t]
-\caption{Span-protected decoding with a word budget}
+\caption{Span-protected decoding with a word budget (greedy for Eq.~\eqref{eq:obj})}
 \label{alg:decode}
 \textbf{Input}: word scores $p_{1..n}$, constraint spans $S$, budget $k$\\
 \textbf{Output}: keep mask $m$
@@ -173,7 +172,12 @@ We use Qwen2.5-1.5B-Instruct~\citep{qwen2025qwen25} as our main reader with half
 
 The answer format is determined by the question. Questions beginning with auxiliary verbs such as \textit{can} or \textit{is} require a yes or no answer. All other questions require a short answer. For yes/no questions, we extract the first occurrence of \textit{yes} or \textit{no} from the generated response. For other questions, we check whether any gold answer appears in the response after normalisation.
 
-We evaluate compression using two main metrics: answer accuracy and constraint retention rate (CRR). Accuracy measures whether the reader produces the correct answer. CRR measures the proportion of required constraint words that remain in the compressed context.
+\paragraph{Constraint metrics:}
+Besides answer accuracy, we measure what survives compression, without the reader. Let $G$ be the gold-labelled words of a question, $S$ the tagger spans and $m\in\{0,1\}^n$ the keep mask. The needed constraint words are $T=\{i\in G: i \text{ is tagged}\}$ (for CondaQA, the annotated negation cue), and the \textbf{constraint retention rate} is $\mathrm{CRR}=\frac{1}{|T|}\sum_{i\in T}m_i$. CRR counts words, so it credits \textit{``Interns not. Managers park.''} for keeping \textit{not} although the negation no longer applies to the right group. We therefore also measure whole constraints. A needed constraint is a span $c\in S$ that contains a gold word (for CondaQA, the span holding the cue); its scope $\mathrm{sc}(c)$ is the set of gold words outside $c$ in the same sentence, i.e.\ the group, action or condition it applies to. The \textbf{Constraint Preservation Index} averages, over the needed constraints $C$ of a question and then over questions,
+\begin{equation}
+\mathrm{CPI}=\frac{1}{|C|}\sum_{c\in C}\Big(\prod_{i\in c}m_i\Big)\,\frac{\sum_{j\in\mathrm{sc}(c)}m_j}{|\mathrm{sc}(c)|},
+\end{equation}
+so a constraint earns credit only if it survives whole, and in proportion to how much of its scope survives. \textbf{Strict CPI} (CPI$_s$) gives credit only if the whole scope survives as well. Finally, \textbf{irrelevant constraint survival} (ICS) is the share of spans without gold words that are kept whole; these include the contrast rules, which can mislead the reader. We compute the three metrics from the saved compressed contexts.
 
 \input{tables/ablation}
 
@@ -185,7 +189,7 @@ SQuAD-C contains relatively short passages with an average length of 130 words. 
 
 \paragraph{Statistical comparison:} For comparisons between compressors, we calculate the mean paired difference across matched questions and seeds. The 95\% confidence intervals are estimated using 2{,}000 bootstrap resamples. Resampling is performed at the question level to keep results from different seeds of the same question together.
 
-\section{Results}
+\section{Results}\label{sec:results}
 
 We evaluate the performance of \method{} in terms of answer accuracy, constraint preservation and computational efficiency across different datasets and compression budgets.
 
@@ -214,7 +218,15 @@ Comparing \method{} with ConKeep-base isolates the three constraint-aware compon
 \end{figure}
 
 \paragraph{Ablations:}
-Table~\ref{tab:ablation} shows that span-protected decoding contributes most to CRR, while no single component changes accuracy beyond the variation between seeds. The loss weight $\lambda$ also matters little: CRR shows no clear trend for $\lambda$ from 1 to 10, whereas span decoding helps at every value (Figure~\ref{fig:crr}b).
+Table~\ref{tab:ablation} shows that span-protected decoding contributes most to CRR, while no single component changes accuracy beyond the variation between seeds. The loss weight $\lambda$ also matters little for CRR: it shows no clear trend for $\lambda$ from 1 to 10, whereas span decoding helps at every value (Figure~\ref{fig:crr}b). The weighted loss does have a measurable effect, but on which constraints are dropped rather than kept (Table~\ref{tab:cpi}).
+
+\input{tables/cpi}
+
+\paragraph{Constraint-level preservation:}
+Table~\ref{tab:cpi} shows that word-level retention overstates preservation. BM25 + constraint spans keeps 88\% of the needed constraint words at $r{=}0.2$ but reaches only 42.4 CPI and 13.8 strict CPI, because it keeps every cue while dropping the words they apply to; it also keeps 98\% of the irrelevant constraints. This matches its low accuracy (46.7\% on SQuAD-C). CPI also tracks the reader. Pooling all compressors except truncation and random at $r\in\{0.1,0.2\}$, accuracy is 78.6\% when every needed constraint survives with its whole scope, but 61.1\% when all constraint words survive and some scope does not (40.0\% when a constraint word is lost). Among learned compressors, constraint awareness matters more at the constraint level than at the word level: at $r{=}0.1$, \method{} reaches 62.7 CPI against 54.6 for ConKeep-base and 55.4 for the question-aware LLMLingua-2. Most of this gain comes from span-protected decoding, which keeps spans whole by construction; strict CPI, which also requires the scope, rises by a smaller 2.4 points. The weighted loss leaves CPI unchanged but lowers ICS at $r{=}0.2$ from 21.0 to 17.2, so its effect is to drop constraints that do not concern the question, as intended. Span decoding has the opposite side effect: it raises ICS, because an irrelevant span with one confident word is kept whole.
+
+\paragraph{Where lexical spans fall short:}
+Constraints in real policies are often nested or long-range, and fixed windows miss them. For \textit{``Employees are not, under any circumstances, permitted to disclose confidential information''} the tagger forms the span \textit{not, under}, so the negation is protected but the action it negates is not. For \textit{``Students may submit assignments after the deadline unless they have previously received an extension''} the exception span is \textit{unless they have}, which omits the condition itself. In \textit{``Staff may access the laboratory after 6 pm if they have security clearance, except contractors, who require approval from the laboratory manager''} it marks \textit{after 6} and \textit{except contractors, who}, but not the condition \textit{if they have security clearance} or the contractors' requirement. The learned scores can still keep these words, and CPI measures whether they do, but span decoding cannot guarantee it. Our benchmarks have one target rule per question and do not test nested exceptions, cross-sentence dependencies or contradictory policies. A parser-based scope, or a graph that links each constraint to the words and conditions it depends on, would turn the lexical spans into semantic units.
 
 \paragraph{Performance across readers:}
 Table~\ref{tab:readers} examines whether stronger readers benefit more from constraint preservation. Compared with ConKeep-base, \method{} achieves slightly higher accuracy at $r=0.1$, while no improvement is observed at $r=0.2$. At $r=0.2$, the question-aware LLMLingua-2 outperforms \method{} by 1.4 to 2.0 percentage points across all larger readers. This pattern also holds for Phi-3.5, suggesting that the findings are not limited to the Qwen model family. Larger readers also make better use of the full context. The accuracy gap between \method{} and the full context increases from 0.3 points with the 1.5B reader to 5.4 points with the 7B reader.
@@ -227,16 +239,21 @@ On minimal pairs (Table~\ref{tab:pairs}), the generic compressors collapse becau
 \paragraph{Cost and energy:}
 On short contexts, compression saves less energy than the reduction in tokens suggests (Table~\ref{tab:efficiency}). \method{} uses 1.16 to 1.75 times less energy per query than the full context, with the smallest saving when queries are processed one at a time, where generation dominates the cost. The size of the compressor decides how much of the saving remains. Compared with \method{}, the question-aware LLMLingua-2 needs three times the compression energy and four times the CPU time, so with sorted batches it saves almost nothing. LongLLMLingua costs more than the full context in every setting.
 
+\input{tables/latency}
+
+\paragraph{Latency and memory:}
+Table~\ref{tab:latency} separates what a user waits for from what the GPU holds. On short contexts compression does not reduce the time to first token (TTFT): a reader forward pass takes about 35\,ms for 100 or 234 tokens, so the 8\,ms of compression is added on top, and end-to-end latency is unchanged (117 against 118\,ms). On long contexts \method{} cuts TTFT from 133 to 52\,ms and end-to-end latency by 29\%, while the question-aware LLMLingua-2 spends twice as long compressing. The reader's peak memory at batch 32 falls from 8.08 to 4.45\,GB (45\%; 42\% with sorted batches); at batch 1 it falls only from 3.49 to 3.15\,GB, because the weights of the 1.5B reader dominate. The compressor adds 56\,MB of weights for \method{} and 708\,MB for LLMLingua-2. With the compressor on 8 CPU cores, the long-context TTFT of \method{} (145\,ms) is close to that of the full context, while LLMLingua-2 needs 678\,ms.
+
 \paragraph{Longer contexts:}
-Savings are larger on long inputs (Table~\ref{tab:long}). At $r{=}0.2$, \method{} uses 2.2 to 2.6 times less energy than the full context, against 1.4 to 1.7 times for the question-aware LLMLingua-2, while its accuracy is 70.7\% against 75.0\% for the full context. However, BM25 is both cheaper and more accurate (75.8\%) on this set. The added paragraphs come from unrelated articles, so the relevant one is easy to find. A learned compressor is more likely to justify its cost when distractors are on-topic or the evidence is spread across sentences, which we leave to future work.
+Savings are larger on long inputs (Table~\ref{tab:long}). At $r{=}0.2$, \method{} uses 2.2 to 2.6 times less energy than the full context, against 1.4 to 1.7 times for the question-aware LLMLingua-2, while its accuracy is 70.7\% against 75.0\% for the full context. However, BM25 is both cheaper and more accurate (75.8\%) on this set, so here a learned compressor is not justified. The added paragraphs come from unrelated articles, and the relevant one is easy to find by word overlap. Where the distractors are on-topic the picture reverses: on SQuAD-C, whose distractors are the other sentences of the same paragraph, BM25 reaches 37.8\% against 65.1\% for \method{} at $r{=}0.2$, and on ConstraintQA-Syn at $r{=}0.1$, where the contrast rule shares the question's words, 58.5\% against 73.1\% (Table~\ref{tab:main}). A fair long-context test therefore needs realistic retrieved documents with on-topic distractors and evidence spread over several paragraphs. We have not run it, and it is the main open experiment.
 
 \section{Limitations}
 
-The effectiveness of prompt compression depends partly on the reader's ability to interpret the retained information. This is particularly relevant for questions involving negation and exceptions. Our constraint annotations are approximate for SQuAD, and the current tagger does not cover all forms of negation. Although SQuAD-C-Long extends the evaluation to longer contexts, its off-topic distractors favour sentence retrieval methods. Answer accuracy is measured through normalised answer matching, which may not capture all semantically equivalent responses. Finally, energy measurements are limited to a single GPU architecture and reader, while experiments with larger readers and longer contexts use a single compressor seed. Future work could extend the evaluation to more challenging retrieval settings, human-written policy questions and different hardware configurations.
+The effectiveness of prompt compression depends partly on the reader's ability to interpret the retained information. This is particularly relevant for questions involving negation and exceptions. Our constraint mechanism is lexical: spans have fixed windows, the loss is word-level and treats all tagged words alike, and CPI relies on the same spans and on gold labels that are approximate for SQuAD. The tagger does not cover all forms of negation. We did not train ELECTRA-small without the question or with random constraint tags; the context-only LLMLingua-2 is our closest question-free control. Although SQuAD-C-Long extends the evaluation to longer contexts, its off-topic distractors favour sentence retrieval methods. Answer accuracy is measured through normalised answer matching, which may not capture all semantically equivalent responses. Finally, energy measurements are limited to a single GPU architecture and reader, while experiments with larger readers and longer contexts use a single compressor seed. Future work could extend the evaluation to more challenging retrieval settings, human-written policy questions and different hardware configurations.
 
 \section{Conclusion}
 
-This study introduces \method{}, a lightweight prompt compressor designed to preserve important constraints while reducing the computational cost of language model inference. With only 14 million parameters, the model retains nearly the same average accuracy as the full context with a 1.5B reader while using just 20\% of the original words. Our findings show that question awareness plays a central role in effective compression, while constraint awareness improves information retention, particularly under tight compression budgets. The main advantage of \method{} is its ability to achieve competitive accuracy against substantially larger learned compressors at a lower computational cost. Simple retrieval methods remain effective when relevant information is easy to locate. These findings highlight the importance of evaluating prompt compression beyond answer accuracy by considering what information is preserved and how much computation is required. Code, data and experimental results will be made publicly available.
+This study introduces \method{}, a lightweight prompt compressor designed to preserve important constraints while reducing the computational cost of language model inference. With only 14 million parameters, the model retains nearly the same average accuracy as the full context with a 1.5B reader while using just 20\% of the original words. Our findings show that question awareness plays a central role in effective compression, while constraint awareness improves the preservation of whole constraints, particularly under tight budgets. Word-level retention is not a sufficient test: constraints must survive together with what they apply to, which our Constraint Preservation Index measures and which predicts reader accuracy. The main advantage of \method{} is its ability to achieve competitive accuracy against substantially larger learned compressors at a lower computational cost. Simple retrieval methods remain effective when relevant information is easy to locate. These findings highlight the importance of evaluating prompt compression beyond answer accuracy by considering what information is preserved and how much computation is required. Moving from lexical spans to semantic constraint structures, for example a dependency graph over constraints and their conditions, is the natural next step. Code, data and experimental results will be made publicly available.
 
 \bibliography{references}
 
